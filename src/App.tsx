@@ -28,6 +28,7 @@ const Compare = lazy(() => import('./pages/Compare'))
 const ListDetail = lazy(() => import('./pages/ListDetail'))
 const Recap = lazy(() => import('./pages/Recap'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
+const Terms = lazy(() => import('./pages/Terms'))
 
 function PageLoader() {
   return (
@@ -61,11 +62,9 @@ function AppShell() {
     }
   }, [user])
 
-  if (location.pathname === ROUTES.privacy) {
+  if (location.pathname === ROUTES.privacy || location.pathname === ROUTES.terms) {
     return (
-      <Suspense fallback={<PageLoader />}>
-        <PrivacyPolicy />
-      </Suspense>
+      <Suspense fallback={<PageLoader />}>{location.pathname === ROUTES.terms ? <Terms /> : <PrivacyPolicy />}</Suspense>
     )
   }
 

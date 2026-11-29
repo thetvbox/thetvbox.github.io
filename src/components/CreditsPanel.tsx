@@ -3,7 +3,7 @@ import Modal from './Modal'
 import PanelHeader from './PanelHeader'
 import { ROUTES } from '../lib/routes'
 
-/** Attribution required by TMDB/TVmaze's API terms, plus a link to the privacy policy -- see the progress notes for the terms this satisfies. */
+/** Attribution required by TMDB/TVmaze's API terms, plus links to the terms of use and privacy policy -- see the progress notes for the terms this satisfies. */
 export default function CreditsPanel({ onClose }: { onClose: () => void }) {
   return (
     <Modal onClose={onClose} label="Credits & privacy" maxWidth="max-w-md" className="p-4">
@@ -47,6 +47,10 @@ export default function CreditsPanel({ onClose }: { onClose: () => void }) {
           .
         </p>
         <p className="border-t border-hairline pt-3">
+          <Link to={ROUTES.terms} onClick={onClose} className="font-medium text-accent-400 hover:underline">
+            Terms of use
+          </Link>
+          {' · '}
           <Link to={ROUTES.privacy} onClick={onClose} className="font-medium text-accent-400 hover:underline">
             Privacy policy
           </Link>

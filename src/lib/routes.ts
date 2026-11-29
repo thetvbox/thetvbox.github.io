@@ -12,6 +12,7 @@ export const ROUTES = {
   listDetail: '/u/:username/lists/:listId',
   recap: '/recap',
   privacy: '/privacy',
+  terms: '/terms',
 } as const
 
 /** Builds the show detail route for a given show id. */

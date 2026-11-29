@@ -1,116 +1,135 @@
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'September 27, 2026'
-const CONTACT_EMAIL = 'ravipati.tarun.kumar@gmail.com'
+const LAST_UPDATED = 'November 29, 2026'
 
-/** Public, ungated privacy policy -- reachable without signing in or passing the site passcode, since app stores/TestFlight require a publicly-viewable URL. See App.tsx for the gate bypass. */
+/** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
-  useDocumentTitle('Privacy Policy')
-
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10 sm:px-6">
-      <h1 className="font-display text-2xl font-semibold text-base-100">TV Box Privacy Policy</h1>
-      <p className="mt-1 text-xs text-base-500">Last updated {LAST_UPDATED}</p>
+    <LegalPage title="Privacy Policy" updated={LAST_UPDATED}>
+      <p>
+        TV Box is a free app for tracking the shows you watch, rating them, and seeing what the people you follow are
+        watching, on iPhone and on this website. It has no ads, doesn&apos;t track you across other companies&apos; apps
+        or websites, and never sells your data. This policy explains what TV Box collects, why, who sees it, and the
+        choices you have.
+      </p>
 
-      <div className="mt-8 space-y-8 text-sm leading-relaxed text-base-300">
-        <section>
-          <p>
-            TV Box is a small, invite-only app a group of friends uses to track what we&apos;re watching, rate
-            shows, and see each other&apos;s activity. It isn&apos;t a public product, isn&apos;t monetized, and
-            doesn&apos;t run ads or trackers. This page explains what data the app collects and how it&apos;s used.
-          </p>
-        </section>
+      <LegalSection title="Information TV Box collects">
+        <LegalList
+          items={[
+            [
+              'Account',
+              "your email address, username, name, and date of birth, plus a sign-in identifier from Apple or your passkey if you use either. Your date of birth confirms you're 18 or older and is never shown to anyone.",
+            ],
+            [
+              'What you add',
+              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, who you follow, and who you block.',
+            ],
+            [
+              'Reports',
+              "when you report a member: who, why, and anything you add. When you report a problem: what you wrote, your username, your app version, and your device's model and system version.",
+            ],
+            [
+              'Only if you turn them on',
+              'a notification token, so TV Box can tell you about new episodes and follows; and a personal token for Siri shortcuts.',
+            ],
+            [
+              'Age range',
+              "where the law requires it, iOS tells TV Box your age range with your permission, through Apple's Declared Age Range. TV Box only notes on your iPhone that you're an adult; the range isn't stored anywhere else.",
+            ],
+          ]}
+        />
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">Information we collect</h2>
-          <ul className="mt-2 space-y-1.5">
-            <li>
-              <strong className="text-base-200">Account info:</strong> your email address, username, and display
-              name, plus a sign-in identifier from Apple if you use it to sign in.
-            </li>
-            <li>
-              <strong className="text-base-200">Activity you create:</strong> the shows/episodes you mark watched,
-              your ratings, your watchlist and lists, rewatch logs, and who you follow.
-            </li>
-            <li>
-              <strong className="text-base-200">Device info, only if you opt in:</strong> a push notification token
-              (to send you an activity alert) and, if you enable Siri shortcuts, a personal access token stored on
-              your device so Siri can log an episode or ask what to watch next on your behalf.
-            </li>
-          </ul>
-        </section>
+      <LegalSection title="What TV Box doesn't collect">
+        <p>
+          Your location, contacts, photos, browsing, or advertising identifier. TV Box has no analytics, advertising, or
+          tracking software in it.
+        </p>
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">How it&apos;s used</h2>
-          <p className="mt-2">
-            Solely to run the app&apos;s own features for the group: showing your activity to people you&apos;re
-            connected with, sending you a notification when someone follows you or rates a show, and letting Siri
-            act on your behalf if you turn that on. Nothing here is used for advertising, and nothing is sold.
-          </p>
-        </section>
+      <LegalSection title="How it's used">
+        <p>
+          Only to run TV Box: keeping your library in sync between the app and the website, showing your activity to
+          other members, suggesting what to watch, sending the notifications you asked for, reviewing reports, and fixing
+          problems. Nothing is used for advertising, and nothing is sold or rented.
+        </p>
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">Who we share it with</h2>
-          <ul className="mt-2 space-y-1.5">
-            <li>
-              <strong className="text-base-200">Supabase</strong> hosts the app&apos;s database, authentication, and
-              backend functions -- all of the data above lives there.
-            </li>
-            <li>
-              <strong className="text-base-200">TMDB, OMDb, and TVmaze</strong> supply show/episode metadata,
-              posters, and ratings. The app sends them show search queries and IDs, not your personal account data.
-            </li>
-            <li>
-              <strong className="text-base-200">Expo</strong> relays push notifications to your device using your
-              push token; Apple is only involved if you choose to sign in with it, through Apple's
-              standard sign-in flow.
-            </li>
-          </ul>
-          <p className="mt-2">
-            We don&apos;t share your data with advertisers, data brokers, or anyone outside of running the app
-            itself.
-          </p>
-        </section>
+      <LegalSection title="Who sees your activity">
+        <p>
+          Other members can see your name, username, what you&apos;ve watched, your ratings, lists, and follows, in the
+          app and on this website. Your email address and date of birth are never shown. Anyone you block, and anyone who
+          blocks you, no longer sees your activity, and you no longer see theirs.
+        </p>
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">Your data</h2>
-          <p className="mt-2">
-            You can remove individual ratings, watch history, or list entries from within the app at any time. To
-            delete your account and all associated data entirely, email{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent-400 hover:underline">
-              {CONTACT_EMAIL}
-            </a>
-            .
-          </p>
-        </section>
+      <LegalSection title="Who TV Box shares it with">
+        <LegalList
+          items={[
+            ['Supabase', "hosts TV Box's database, sign-in, and server functions, so the information above is stored there."],
+            ['Google', 'delivers sign-in codes to your email address through Gmail.'],
+            [
+              'Apple',
+              "handles Sign in with Apple, passkeys, notifications, and age ranges, through iOS's own sign-in and system features.",
+            ],
+            [
+              'GitHub',
+              "receives problem reports you choose to send, filed as public issues on TV Box's GitHub page with your username, so leave personal details out of them.",
+            ],
+            [
+              'TMDB, OMDb, TVmaze, and Movie of the Night',
+              'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs and your country, never your account.',
+            ],
+          ]}
+        />
+        <p>
+          Each provider only gets what it needs to do its part, and is bound by its own terms to protect it at least as
+          well as this policy does. Information may be disclosed if the law requires it.
+        </p>
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">Children</h2>
-          <p className="mt-2">
-            TV Box is shared privately with a known group of adults and isn&apos;t directed at or knowingly used by
-            children.
-          </p>
-        </section>
+      <LegalSection title="How long it's kept">
+        <p>
+          Your information is kept while you have an account. Delete Account in the app&apos;s Settings deletes your
+          account and everything in it right away, on this website too; copies in the database&apos;s routine backups
+          expire shortly after. Member reports are kept as long as they&apos;re needed to keep TV Box safe, and problem
+          reports stay on GitHub until you ask for them to be removed.
+        </p>
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">Changes</h2>
-          <p className="mt-2">
-            If what&apos;s collected or how it&apos;s used changes meaningfully, this page will be updated and the
-            date above will change.
-          </p>
-        </section>
+      <LegalSection title="Your choices and rights">
+        <p>
+          You can change your name, profile, and library at any time, remove anything you&apos;ve added, and delete your
+          account. Turn notifications off in your device&apos;s settings whenever you like. To get a copy of your data,
+          correct it, or ask anything else about it, email <ContactLink />; you&apos;ll hear back within 30 days.
+          Depending on where you live, laws such as the GDPR or CCPA may give you more rights, and you can use them the
+          same way.
+        </p>
+      </LegalSection>
 
-        <section>
-          <h2 className="font-display text-base font-semibold text-base-100">Contact</h2>
-          <p className="mt-2">
-            Questions about this policy or your data:{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent-400 hover:underline">
-              {CONTACT_EMAIL}
-            </a>
-            .
-          </p>
-        </section>
-      </div>
-    </div>
+      <LegalSection title="Age">
+        <p>
+          TV Box is for adults 18 and older. It doesn&apos;t knowingly collect data from anyone younger; if we learn that
+          someone under 18 has an account, we delete it.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Security">
+        <p>
+          Everything travels encrypted, and the database only lets each member change their own rows. Passkeys and Sign
+          in with Apple keep passwords out of TV Box altogether, and you can lock the iPhone app with Face ID or Touch ID.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Changes">
+        <p>If what TV Box collects or how it&apos;s used changes, this page is updated and the date above changes with it.</p>
+      </LegalSection>
+
+      <LegalSection title="Contact">
+        <p>
+          Questions or requests about this policy or your data: <ContactLink />.
+        </p>
+      </LegalSection>
+    </LegalPage>
   )
 }

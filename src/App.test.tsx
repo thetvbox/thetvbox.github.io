@@ -90,6 +90,17 @@ describe('App', () => {
     expect(screen.getByText('PasscodeGateStub')).toBeInTheDocument()
   })
 
+  it.each([
+    ['#/terms', 'TV Box Terms of Use'],
+    ['#/privacy', 'TV Box Privacy Policy'],
+  ])('shows %s to anyone, past the passcode gate, as App Store Connect needs', async (hash, title) => {
+    setGateConfigured(true)
+    window.location.hash = hash
+    render(<App />)
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+    expect(screen.queryByText('PasscodeGateStub')).not.toBeInTheDocument()
+  })
+
   it('redirects a signed-out visitor to login for a protected route', async () => {
     window.location.hash = '#/search'
     render(<App />)
