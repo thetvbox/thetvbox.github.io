@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { ROUTES } from '../lib/routes'
 
-export const CONTACT_EMAIL = 'ravipati.tarun.kumar@gmail.com'
+export const CONTACT_EMAIL = 'ravipatitarunkumar@gmail.com'
 
 /** A public legal page, readable without signing in or the site passcode, as App Store Connect needs its URLs to be. */
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {

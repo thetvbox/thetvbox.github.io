@@ -15,9 +15,9 @@ describe('legal pages', () => {
     expect(screen.getByText(/You must be 18 or older/)).toBeInTheDocument()
     expect(screen.getByText(/zero tolerance for objectionable content/)).toBeInTheDocument()
     expect(screen.getByText(/reviewed within 24 hours/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'ravipati.tarun.kumar@gmail.com' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'ravipatitarunkumar@gmail.com' })).toHaveAttribute(
       'href',
-      'mailto:ravipati.tarun.kumar@gmail.com',
+      'mailto:ravipatitarunkumar@gmail.com',
     )
   })
 
