@@ -5,11 +5,9 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
-import PasscodeGate from './components/PasscodeGate'
 import PushNotificationsPanel from './components/PushNotificationsPanel'
 import ErrorBoundary from './components/ErrorBoundary'
 import Spinner from './components/Spinner'
-import { hasPassedGate, isGateConfigured } from './lib/siteGate'
 import { markPushOnboardingSeen, shouldOfferPushOnboarding } from './lib/pushNotifications'
 import { ROUTES } from './lib/routes'
 import { ROUTE_TRANSITION_MOTION } from './lib/motion'
@@ -42,7 +40,6 @@ function AppShell() {
   const { user } = useAuth()
   const location = useLocation()
   const showNav = Boolean(user) && location.pathname !== ROUTES.login
-  const [gatePassed, setGatePassed] = useState(hasPassedGate)
   const [showPushOnboarding, setShowPushOnboarding] = useState(false)
 
   useScrollRestoration()
@@ -66,10 +63,6 @@ function AppShell() {
     return (
       <Suspense fallback={<PageLoader />}>{location.pathname === ROUTES.terms ? <Terms /> : <PrivacyPolicy />}</Suspense>
     )
-  }
-
-  if (!user && isGateConfigured && !gatePassed) {
-    return <PasscodeGate onSuccess={() => setGatePassed(true)} />
   }
 
   return (

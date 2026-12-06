@@ -2,7 +2,6 @@ export const STORAGE_KEYS = {
   user: 'tvbox_user',
   theme: 'tvbox-theme',
   transparency: 'tvbox-transparency',
-  gate: 'tvbox_gate_ok',
   pushOnboardingSeen: 'tvbox_push_onboarding_seen',
 } as const
 
@@ -73,7 +72,6 @@ export const TABLE_SEASON_SPLITS = 'season_splits'
 
 export const BUG_REPORT_TITLE_MAX_LENGTH = 200
 export const BUG_REPORT_DESCRIPTION_MAX_LENGTH = 4000
-export const PASSCODE_LENGTH = 6
 
 export const PROFILE_LISTS_TAB_QUERY = 'tab=lists'
 

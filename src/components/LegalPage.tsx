@@ -5,7 +5,7 @@ import { ROUTES } from '../lib/routes'
 
 export const CONTACT_EMAIL = 'ravipatitarunkumar@gmail.com'
 
-/** A public legal page, readable without signing in or the site passcode, as App Store Connect needs its URLs to be. */
+/** A public legal page, readable without signing in, as App Store Connect needs its URLs to be. */
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   useDocumentTitle(title)
   return (

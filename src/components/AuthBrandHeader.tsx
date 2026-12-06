@@ -1,6 +1,6 @@
 import AppLogo from './AppLogo'
 
-/** The logo, name and tagline above the sign-in and passcode cards. */
+/** The logo, name and tagline above the sign-in card. */
 export default function AuthBrandHeader({ tagline }: { tagline?: string }) {
   return (
     <div className="mb-8 flex flex-col items-center text-center">

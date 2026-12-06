@@ -8,6 +8,8 @@ All notable changes to TV Box are documented here. Format loosely follows
 
 ### Removed
 
+- The site passcode screen is gone: anyone can reach sign-in, and the
+  `VITE_SITE_PASSCODE` setting is no longer used.
 - New accounts no longer need an invite code: Create an Account asks only
   for a username, and the database drops `redeem_invite`, its tables, and
   the Vault's `invite_code` (the `tv-box-native` migration

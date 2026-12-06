@@ -10,20 +10,7 @@ vi.mock('./contexts/AuthContext', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
   useAuth: vi.fn(),
 }))
-vi.mock('./lib/siteGate', () => {
-  const state = { configured: false }
-  return {
-    get isGateConfigured() {
-      return state.configured
-    },
-    hasPassedGate: vi.fn(() => false),
-    __setGateConfigured: (value: boolean) => {
-      state.configured = value
-    },
-  }
-})
 vi.mock('./components/Navbar', () => ({ default: () => <div>NavbarStub</div> }))
-vi.mock('./components/PasscodeGate', () => ({ default: () => <div>PasscodeGateStub</div> }))
 vi.mock('./components/PushNotificationsPanel', () => ({
   default: ({ onClose }: { onClose: () => void }) => (
     <div>
@@ -50,13 +37,9 @@ vi.mock('./pages/ListDetail', () => ({ default: () => <div>ListDetailPage</div> 
 vi.mock('./pages/Recap', () => ({ default: () => <div>RecapPage</div> }))
 
 import { useAuth } from './contexts/AuthContext'
-import { hasPassedGate } from './lib/siteGate'
-import * as siteGate from './lib/siteGate'
 import { markPushOnboardingSeen, shouldOfferPushOnboarding } from './lib/pushNotifications'
 import App from './App'
 import type { AppUser } from './types'
-
-const setGateConfigured = (siteGate as unknown as { __setGateConfigured: (value: boolean) => void }).__setGateConfigured
 
 const me: AppUser = { id: 'u1', email: 'me@example.com', username: 'me', created_at: '2026-01-01T00:00:00Z' }
 
@@ -72,8 +55,6 @@ function authValue(overrides: Partial<ReturnType<typeof useAuth>> = {}) {
 beforeEach(() => {
   window.scrollTo = vi.fn()
   window.location.hash = ''
-  setGateConfigured(false)
-  vi.mocked(hasPassedGate).mockReturnValue(false)
   vi.mocked(useAuth).mockReturnValue(authValue())
   vi.mocked(shouldOfferPushOnboarding).mockReset().mockResolvedValue(false)
   vi.mocked(markPushOnboardingSeen).mockReset()
@@ -84,21 +65,18 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('shows the passcode gate when configured and not yet passed', () => {
-    setGateConfigured(true)
+  it('takes a signed-out visitor straight to sign in', async () => {
     render(<App />)
-    expect(screen.getByText('PasscodeGateStub')).toBeInTheDocument()
+    expect(await screen.findByText('LoginPage')).toBeInTheDocument()
   })
 
   it.each([
     ['#/terms', 'TV Box Terms of Use'],
     ['#/privacy', 'TV Box Privacy Policy'],
-  ])('shows %s to anyone, past the passcode gate, as App Store Connect needs', async (hash, title) => {
-    setGateConfigured(true)
+  ])('shows %s to anyone, as App Store Connect needs', async (hash, title) => {
     window.location.hash = hash
     render(<App />)
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
-    expect(screen.queryByText('PasscodeGateStub')).not.toBeInTheDocument()
   })
 
   it('redirects a signed-out visitor to login for a protected route', async () => {

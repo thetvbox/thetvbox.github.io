@@ -27,7 +27,6 @@ Letterboxd, but for TV shows — search a show, rate it, and track what you've w
 - **Profile** — stats (including hours watched), the Diary, History, Watchlist, Dropped, and Lists tabs described above. "Year in review" pulls those same stats into a per-year recap: shows finished, hours watched, your top-rated show, busiest month, and more.
 - **Appearance** — Profile > Appearance has Light/Dark theme (follows your system setting by default) and a Glass transparency control for the app's frosted-glass chrome ("System" follows your device's own Reduce Transparency setting; "Reduced" and "Full" override it either way). Both remember your choice.
 
-If a passcode gate is enabled, you'll be asked for a shared code before you can reach the sign-in screen at all — ask whoever set up the site for it.
 
 ---
 

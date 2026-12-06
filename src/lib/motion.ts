@@ -86,7 +86,7 @@ export const ROUTE_TRANSITION_MOTION = {
   transition: { duration: 0.15, ease: EASE_OUT_EXPO },
 } as const
 
-/** Fade+slide-up entrance for a centered auth/gate card (Login, PasscodeGate). */
+/** Fade+slide-up entrance for a centered auth/gate card (Login). */
 export const CARD_ENTRANCE_MOTION = {
   initial: { opacity: 0, y: 16 },
   animate: { opacity: 1, y: 0 },

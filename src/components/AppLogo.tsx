@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-/** The TV Box mark (neutral glass badge + amber play glyph, matching the favicon/home-screen icon), shared by the navbar, login screen, and passcode gate. */
+/** The TV Box mark (neutral glass badge + amber play glyph, matching the favicon/home-screen icon), shared by the navbar and login screen. */
 export default function AppLogo({ size = 32, className = '' }: { size?: number; className?: string }) {
   const id = useId()
   return (
