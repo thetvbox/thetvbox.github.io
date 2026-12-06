@@ -54,13 +54,12 @@ describe('verifyEmailCode', () => {
 })
 
 describe('createAccount', () => {
-  it('redeems the invite, then creates the account for the confirmed login without reading it back', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({ data: true, error: null } as never)
+  it('creates the account for the confirmed login without reading it back', async () => {
     const builder = mockFrom({ data: null, error: null })
 
-    const account = await createAccount(' bob ', 'secret')
+    const account = await createAccount(' bob ')
 
-    expect(supabase.rpc).toHaveBeenCalledWith('redeem_invite', { code: 'secret' })
+    expect(supabase.rpc).not.toHaveBeenCalled()
     expect(account).toMatchObject({ email: 'bob@example.com', username: 'bob' })
     expect(builder.insert).toHaveBeenCalledWith({ id: account.id, email: 'bob@example.com', username: 'bob', auth_user_id: 'auth-1' })
     expect(builder.select).not.toHaveBeenCalled()
@@ -68,33 +67,20 @@ describe('createAccount', () => {
 
   it('refuses without a confirmed login', async () => {
     vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: null }, error: null } as never)
-    await expect(createAccount('bob', 'secret')).rejects.toThrow('Confirm your email again')
-    expect(supabase.rpc).not.toHaveBeenCalled()
-  })
-
-  it('reports a wrong invite code without creating anything', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({ data: false, error: null } as never)
-    await expect(createAccount('bob', 'nope')).rejects.toThrow('That invite code isn’t right.')
+    await expect(createAccount('bob')).rejects.toThrow('Confirm your email again')
     expect(supabase.from).not.toHaveBeenCalled()
   })
 
-  it('passes on the server message when invite attempts are limited', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({ data: null, error: { message: 'Too many invite code attempts.' } } as never)
-    await expect(createAccount('bob', 'nope')).rejects.toThrow('Too many invite code attempts.')
-  })
-
   it('explains a taken username or email', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({ data: true, error: null } as never)
     mockFrom({ error: { code: '23505', message: 'duplicate key value violates unique constraint "users_username_key"' } })
-    await expect(createAccount('bob', 'secret')).rejects.toThrow('That username is taken. Try another.')
+    await expect(createAccount('bob')).rejects.toThrow('That username is taken. Try another.')
     mockFrom({ error: { code: '23505', message: 'duplicate key value violates unique constraint "users_email_lower_key"' } })
-    await expect(createAccount('bob', 'secret')).rejects.toThrow('An account with that email already exists.')
+    await expect(createAccount('bob')).rejects.toThrow('An account with that email already exists.')
   })
 
   it('passes on any other insert error', async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({ data: true, error: null } as never)
-    mockFrom({ error: { code: '42501', message: 'An invite code is needed to create an account.' } })
-    await expect(createAccount('bob', 'secret')).rejects.toThrow('An invite code is needed to create an account.')
+    mockFrom({ error: { code: '42501', message: 'new row violates row-level security policy' } })
+    await expect(createAccount('bob')).rejects.toThrow('new row violates row-level security policy')
   })
 })
 

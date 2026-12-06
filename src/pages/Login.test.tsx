@@ -68,10 +68,9 @@ async function enterEmail(email: string) {
   fireEvent.click(screen.getByText('Continue'))
 }
 
-async function chooseUsername(username: string, inviteCode: string) {
+async function chooseUsername(username: string) {
   await screen.findByPlaceholderText('username')
   fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: username } })
-  fireEvent.change(screen.getByPlaceholderText('invite code'), { target: { value: inviteCode } })
   fireEvent.click(screen.getByText('Continue'))
 }
 
@@ -223,7 +222,7 @@ describe('Login', () => {
     renderLogin()
     await enterEmail('new@example.com')
     await waitFor(() => expect(screen.getByPlaceholderText('username')).toBeInTheDocument())
-    expect(screen.getByPlaceholderText('invite code')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText('invite code')).not.toBeInTheDocument()
   })
 
   it('shows an error when the authentication-options lookup fails', async () => {
@@ -237,17 +236,8 @@ describe('Login', () => {
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
     renderLogin()
     await enterEmail('new@example.com')
-    await chooseUsername('a', 'invite')
+    await chooseUsername('a')
     expect(screen.getByText(/Username must be/)).toBeInTheDocument()
-    expect(sendEmailCode).not.toHaveBeenCalled()
-  })
-
-  it('asks for the invite code before sending a code', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
-    renderLogin()
-    await enterEmail('new@example.com')
-    await chooseUsername('newbob', '  ')
-    expect(screen.getByText('Enter the invite code you were given.')).toBeInTheDocument()
     expect(sendEmailCode).not.toHaveBeenCalled()
   })
 
@@ -256,22 +246,22 @@ describe('Login', () => {
     vi.mocked(fetchRegistrationOptions).mockResolvedValue(fakeRegOptions)
     renderLogin()
     await enterEmail('new@example.com')
-    await chooseUsername('newbob', ' secret ')
+    await chooseUsername('newbob')
     await enterEmailCode('123456')
     await screen.findByText('Set up passkey')
     expect(sendEmailCode).toHaveBeenCalledWith('new@example.com')
-    expect(createAccount).toHaveBeenCalledWith('newbob', 'secret')
+    expect(createAccount).toHaveBeenCalledWith('newbob')
     expect(fetchRegistrationOptions).toHaveBeenCalledWith(bob.id)
   })
 
-  it('shows an account creation error, such as a wrong invite code', async () => {
+  it('shows an account creation error, such as a taken username', async () => {
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
-    vi.mocked(createAccount).mockRejectedValue(new Error('That invite code isn’t right.'))
+    vi.mocked(createAccount).mockRejectedValue(new Error('That username is taken. Try another.'))
     renderLogin()
     await enterEmail('new@example.com')
-    await chooseUsername('newbob', 'nope')
+    await chooseUsername('newbob')
     await enterEmailCode('123456')
-    await waitFor(() => expect(screen.getByText('That invite code isn’t right.')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('That username is taken. Try another.')).toBeInTheDocument())
   })
 
   it('shows an error when the code cannot be sent', async () => {
@@ -279,7 +269,7 @@ describe('Login', () => {
     vi.mocked(sendEmailCode).mockRejectedValue(new Error('We couldn’t send a code to that email.'))
     renderLogin()
     await enterEmail('new@example.com')
-    await chooseUsername('newbob', 'secret')
+    await chooseUsername('newbob')
     await waitFor(() => expect(screen.getByText('We couldn’t send a code to that email.')).toBeInTheDocument())
   })
 

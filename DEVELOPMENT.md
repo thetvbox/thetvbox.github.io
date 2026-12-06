@@ -10,7 +10,7 @@
    - `VITE_TMDB_API_KEY` — a TMDB v3 API key.
    - `VITE_OMDB_API_KEY` — optional; a free omdbapi.com key. Powers the IMDb/Rotten Tomatoes badges on Show Detail. Leave unset to just hide those.
    - `VITE_SITE_PASSCODE` — optional; leave unset to disable the passcode gate.
-3. Set up the database: apply the migrations in the `tv-box-native` repo's `supabase/migrations/` (they start from a full baseline of this app's schema and add Supabase Auth sessions, invites and the members-only access rules), then run `supabase/schema.sql` in the SQL Editor. `schema.sql` holds this app's own tables, views, functions and indexes, matches production and is safe to re-run; changes to them go there. Changes to who can read or write what go in a new `tv-box-native` migration. Set the Vault secret `send_push_url` to your `send-push` function URL to turn on push notifications.
+3. Set up the database: apply the migrations in the `tv-box-native` repo's `supabase/migrations/` (they start from a full baseline of this app's schema and add Supabase Auth sessions and the members-only access rules), then run `supabase/schema.sql` in the SQL Editor. `schema.sql` holds this app's own tables, views, functions and indexes, matches production and is safe to re-run; changes to them go there. Changes to who can read or write what go in a new `tv-box-native` migration. Set the Vault secret `send_push_url` to your `send-push` function URL to turn on push notifications.
 4. Deploy the Edge Functions sign-in and push notifications depend on — see [Edge Functions](#edge-functions) below. Without these, the app loads but no one can sign in (passkeys are the only auth mechanism).
 5. `npm run dev`
 

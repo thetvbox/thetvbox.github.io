@@ -58,8 +58,7 @@ functions (options and verify) require the caller's own Supabase session
 (sent as the bearer token) to resolve to the account
 (`isAccountOwner` in `_shared/webauthn.ts`, through
 `current_app_user_id()`). There is no anonymous path. New members first
-confirm their email with a one-time code and redeem the invite code,
-which creates the account. Then they add their passkey. Anyone with an
+confirm their email with a one-time code, which creates the account. Then they add their passkey. Anyone with an
 account but no passkey confirms their email the same way.
 
 ## Sessions

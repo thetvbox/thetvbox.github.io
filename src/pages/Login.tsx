@@ -33,7 +33,7 @@ import { errorMessage } from '../lib/format'
 import AuthBrandHeader from '../components/AuthBrandHeader'
 import ErrorText from '../components/ErrorText'
 
-type CodePurpose = { kind: 'create'; username: string; inviteCode: string } | { kind: 'claim' }
+type CodePurpose = { kind: 'create'; username: string } | { kind: 'claim' }
 
 type Step =
   | { kind: 'email' }
@@ -50,7 +50,6 @@ export default function Login() {
   const [step, setStep] = useState<Step>({ kind: 'email' })
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
-  const [inviteCode, setInviteCode] = useState('')
   const [emailCode, setEmailCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -66,7 +65,6 @@ export default function Login() {
     void endPendingSession()
     setStep({ kind: 'email' })
     setUsername('')
-    setInviteCode('')
     setEmailCode('')
     setError(null)
     setNotice(null)
@@ -107,14 +105,10 @@ export default function Login() {
       setError(`Username must be ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters: letters, numbers, underscores.`)
       return
     }
-    if (!inviteCode.trim()) {
-      setError('Enter the invite code you were given.')
-      return
-    }
     setBusy(true)
     try {
       await sendEmailCode(email)
-      setStep({ kind: 'code', email, purpose: { kind: 'create', username: trimmed, inviteCode: inviteCode.trim() } })
+      setStep({ kind: 'code', email, purpose: { kind: 'create', username: trimmed } })
     } catch (err) {
       setError(errorMessage(err, 'Could not send the code. Try again.'))
     } finally {
@@ -135,7 +129,7 @@ export default function Login() {
       await verifyEmailCode(stepValue.email, emailCode)
       const account =
         stepValue.purpose.kind === 'create'
-          ? await createAccount(stepValue.purpose.username, stepValue.purpose.inviteCode)
+          ? await createAccount(stepValue.purpose.username)
           : await claimAccount()
       const options = await fetchRegistrationOptions(account.id)
       setEmailCode('')
@@ -242,8 +236,7 @@ export default function Login() {
                 <div>
                   <p className="text-sm text-base-300">
                     First time seeing <span className="font-medium text-base-100">{step.email}</span>.
-                    Pick a username and enter your invite code. We&apos;ll email you a code to
-                    confirm it&apos;s you.
+                    Pick a username. We&apos;ll email you a code to confirm it&apos;s you.
                   </p>
                   <input
                     id="username"
@@ -254,17 +247,6 @@ export default function Login() {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="username"
                     aria-label="Username"
-                    className={`mt-3 ${TEXT_INPUT_CLASSES}`}
-                  />
-                  <input
-                    id="invite-code"
-                    type="text"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    value={inviteCode}
-                    onChange={(e) => setInviteCode(e.target.value)}
-                    placeholder="invite code"
-                    aria-label="Invite code"
                     className={`mt-3 ${TEXT_INPUT_CLASSES}`}
                   />
                 </div>

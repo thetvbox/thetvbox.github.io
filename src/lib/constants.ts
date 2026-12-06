@@ -66,7 +66,6 @@ export const TABLE_NOTIFICATIONS = 'notifications'
 export const TABLE_PERSONAL_ACCESS_TOKENS = 'personal_access_tokens'
 export const TABLE_PUSH_SUBSCRIPTIONS = 'push_subscriptions'
 
-export const RPC_REDEEM_INVITE = 'redeem_invite'
 export const RPC_CLAIM_ACCOUNT = 'claim_account_by_email'
 export const RPC_REGISTER_PUSH_SUBSCRIPTION = 'register_push_subscription'
 export const RPC_RECORD_SEASON_SPLITS = 'record_season_splits'

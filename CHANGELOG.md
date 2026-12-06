@@ -8,6 +8,11 @@ All notable changes to TV Box are documented here. Format loosely follows
 
 ### Removed
 
+- New accounts no longer need an invite code: Create an Account asks only
+  for a username, and the database drops `redeem_invite`, its tables, and
+  the Vault's `invite_code` (the `tv-box-native` migration
+  `20261206000100_open_account_creation.sql`).
+
 - The Expo/React Native app in `mobile/` is retired and deleted. The iOS
   app is the native SwiftUI app in the `tv-box-native` repo, and the
   feature parity spec moved there.

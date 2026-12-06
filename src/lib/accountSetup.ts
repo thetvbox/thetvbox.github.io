@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { RPC_CLAIM_ACCOUNT, RPC_REDEEM_INVITE, TABLE_USERS } from './constants'
+import { RPC_CLAIM_ACCOUNT, TABLE_USERS } from './constants'
 import type { AppUser } from '../types'
 
 const UNIQUE_VIOLATION = '23505'
@@ -22,15 +22,11 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
   if (error) throw new Error('That code didn’t work. Check it, or go back and send a new one.')
 }
 
-/** Redeems the invite code and creates the account for the confirmed login. */
-export async function createAccount(username: string, inviteCode: string): Promise<AppUser> {
+/** Creates the account for the confirmed login. */
+export async function createAccount(username: string): Promise<AppUser> {
   const { data } = await supabase.auth.getUser()
   const login = data.user
   if (!login?.email) throw new Error('Confirm your email again to finish creating your account.')
-
-  const { data: accepted, error: inviteError } = await supabase.rpc(RPC_REDEEM_INVITE, { code: inviteCode })
-  if (inviteError) throw new Error(inviteError.message)
-  if (!accepted) throw new Error('That invite code isn’t right.')
 
   const account: AppUser = {
     id: crypto.randomUUID(),

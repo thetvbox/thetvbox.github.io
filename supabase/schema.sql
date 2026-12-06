@@ -1,7 +1,7 @@
 -- TV Box: this app's tables, views, functions and indexes, matching production and safe to re-run.
 --
--- Who can read and write each table (members-only access, owner-only writes), Supabase Auth
--- sessions and invites come from the migrations in the tv-box-native repo (supabase/migrations/),
+-- Who can read and write each table (members-only access, owner-only writes) and Supabase Auth
+-- sessions come from the migrations in the tv-box-native repo (supabase/migrations/),
 -- which start from a full baseline of this schema. For a new project, apply those migrations
 -- first, then run this file in the SQL Editor.
 
