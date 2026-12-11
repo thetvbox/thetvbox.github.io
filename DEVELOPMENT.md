@@ -7,7 +7,7 @@
 You need Node (the version in `.nvmrc`; `nvm use` picks it). No keys are needed to run the checks.
 
 ```sh
-git clone https://github.com/<you>/thetvbox.github.io.git   # your fork
+git clone https://github.com/thetvbox/thetvbox.github.io.git   # or your fork if you're not on the team
 cd thetvbox.github.io
 npm install
 npm run lint && npm test && npm run build
