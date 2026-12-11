@@ -1,21 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The app icon as a rounded tile, following the browser's light or dark mode (design/app-icon-*.svg are the sources). -->
+  <style>
+    .bg-top { stop-color: #ffffff } .bg-bottom { stop-color: #e6e6eb }
+    .screen { fill: #000000; fill-opacity: 0.07 }
+    .play-top { stop-color: #3a3a3e } .play-bottom { stop-color: #000000 }
+    @media (prefers-color-scheme: dark) {
+      .bg-top { stop-color: #3a3a3e } .bg-bottom { stop-color: #0e0e10 }
+      .screen { fill: #ffffff; fill-opacity: 0.12 }
+      .play-top { stop-color: #ffffff } .play-bottom { stop-color: #d1d1d6 }
+    }
+  </style>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4b5568"/>
-      <stop offset="0.5" stop-color="#313845"/>
-      <stop offset="1" stop-color="#181b22"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" class="bg-top"/>
+      <stop offset="1" class="bg-bottom"/>
     </linearGradient>
-    <linearGradient id="screen" x1="180" y1="270" x2="844" y2="754" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#18182a"/>
-      <stop offset="1" stop-color="#08080c"/>
-    </linearGradient>
-    <linearGradient id="play" x1="412" y1="382" x2="642" y2="642" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffc857"/>
-      <stop offset="0.5" stop-color="#ffb020"/>
-      <stop offset="1" stop-color="#e07f00"/>
+    <linearGradient id="play" x1="372" y1="296" x2="744" y2="728" gradientUnits="userSpaceOnUse">
+      <stop offset="0" class="play-top"/>
+      <stop offset="1" class="play-bottom"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <rect x="180" y="270" width="664" height="484" rx="76" fill="url(#screen)"/>
-  <path d="M412 382L642 512L412 642Z" fill="url(#play)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect class="screen" x="164" y="254" width="696" height="516" rx="132"/>
+  <path d="M456.1 344.8L660.6 463.6A56 56 0 0 1 660.6 560.4L456.1 679.2A56 56 0 0 1 372.0 630.7L372.0 393.3A56 56 0 0 1 456.1 344.8Z" fill="url(#play)"/>
 </svg>
