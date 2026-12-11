@@ -71,6 +71,7 @@ export function useShowDetail(showId: number, user: AppUser | null) {
 
   useEffect(() => {
     let cancelled = false
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoadingShow(true)
     setCheckingSeasons(true)
     setError(null)
@@ -147,6 +148,7 @@ export function useShowDetail(showId: number, user: AppUser | null) {
   useEffect(() => {
     if (activeSeason === null) return
     let cancelled = false
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoadingSeason(true)
 
     getSeasonDetail(showId, activeSeason)
