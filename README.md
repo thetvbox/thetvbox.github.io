@@ -30,4 +30,4 @@ Letterboxd, but for TV shows — search a show, rate it, and track what you've w
 
 ---
 
-Contributing or running this locally? See [DEVELOPMENT.md](./DEVELOPMENT.md).
+Running this locally? Start with the quick start in [DEVELOPMENT.md](./DEVELOPMENT.md). Want to contribute? See [CONTRIBUTING.md](./CONTRIBUTING.md). The iOS app lives in [tv-box-native](https://github.com/thetvbox/tv-box-native).

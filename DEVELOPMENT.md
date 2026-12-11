@@ -2,7 +2,22 @@
 
 **Stack:** React 19 + TypeScript, Vite, Tailwind CSS 4, react-router (HashRouter), framer-motion, Supabase (Postgres + client SDK), TMDB API for show/episode data, TVmaze as a secondary source for air-date corrections.
 
-## Setup
+## Quick start
+
+You need Node (the version in `.nvmrc`; `nvm use` picks it). No keys are needed to run the checks.
+
+```sh
+git clone https://github.com/<you>/thetvbox.github.io.git   # your fork
+cd thetvbox.github.io
+npm install
+npm run lint && npm test && npm run build
+```
+
+Those three are what CI runs on your pull request. To click around the app itself, `npm run dev` needs a backend: set one up with the full setup below (your own free Supabase project and TMDB key), or ask the owner. There's one production database shared with real people, so never test against it with made-up data.
+
+Before you change anything, read [`CONTRIBUTING.md`](./CONTRIBUTING.md) and the conventions in [`.claude/skills/tv-box-repo-knowledge/SKILL.md`](./.claude/skills/tv-box-repo-knowledge/SKILL.md).
+
+## Full setup (your own backend)
 
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill in your own values:
@@ -43,7 +58,7 @@ Shared code is in `supabase/functions/_shared/`; Deno tests sit next to it as `*
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which lints, tests, and builds with the `VITE_*` variables above (set as repository secrets) before publishing `dist/` to GitHub Pages. A failing lint or test run blocks the deploy. The Edge Functions above are deployed separately (Supabase, not GitHub Pages) and aren't part of this workflow.
+Every pull request runs `.github/workflows/ci.yml` (lint, tests, and a build without keys). Pushing to `main` runs `.github/workflows/deploy.yml`, which lints, tests, and builds with the `VITE_*` variables above (set as repository secrets) before publishing `dist/` to GitHub Pages. A failing lint or test run blocks the deploy. The Edge Functions above are deployed separately (Supabase, not GitHub Pages) and aren't part of this workflow.
 
 ## Project structure
 
