@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <!-- The app icon as a rounded tile, following the browser's light or dark mode (design/app-icon-*.svg are the sources). -->
   <style>
-    .bg-top { stop-color: #ffffff } .bg-bottom { stop-color: #e6e6eb }
-    .screen { fill: #000000; fill-opacity: 0.07 }
-    .play-top { stop-color: #3a3a3e } .play-bottom { stop-color: #000000 }
+    .bg-top { stop-color: #4a4a4f } .bg-bottom { stop-color: #1c1c1e }
+    .screen { fill: #ffffff; fill-opacity: 0.12 }
+    .play-top { stop-color: #ffffff } .play-bottom { stop-color: #e5e5ea }
     @media (prefers-color-scheme: dark) {
-      .bg-top { stop-color: #3a3a3e } .bg-bottom { stop-color: #0e0e10 }
-      .screen { fill: #ffffff; fill-opacity: 0.12 }
-      .play-top { stop-color: #ffffff } .play-bottom { stop-color: #d1d1d6 }
+      .bg-top { stop-color: #2c2c2e } .bg-bottom { stop-color: #050506 }
+      .screen { fill: #ffffff; fill-opacity: 0.10 }
+      .play-top { stop-color: #f2f2f7 } .play-bottom { stop-color: #c7c7cc }
     }
   </style>
   <defs>

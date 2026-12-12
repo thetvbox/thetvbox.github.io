@@ -3,7 +3,7 @@ import { useId } from 'react'
 const PLAY_GLYPH =
   'M456.1 344.8L660.6 463.6A56 56 0 0 1 660.6 560.4L456.1 679.2A56 56 0 0 1 372.0 630.7L372.0 393.3A56 56 0 0 1 456.1 344.8Z'
 
-/** The TV Box mark (the iOS app's black-and-white icon, matching the favicon/home-screen icon), shared by the navbar and login screen. */
+/** The TV Box mark (the iOS app's graphite icon, matching the favicon/home-screen icon), shared by the navbar and login screen. */
 export default function AppLogo({ size = 32, className = '' }: { size?: number; className?: string }) {
   const id = useId()
   return (

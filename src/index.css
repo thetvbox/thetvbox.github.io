@@ -39,13 +39,13 @@
   --color-star: #ffb020;
   --color-star-dim: #4a3a1f;
 
-  /* App mark (favicon/home-screen icon/AppLogo) -- the iOS app's black-and-white
+  /* App mark (favicon/home-screen icon/AppLogo) -- the iOS app's graphite
      icon, deliberately not the violet accent above, so it matches the app. */
-  --color-icon-bg-1: #3a3a3e;
-  --color-icon-bg-2: #0e0e10;
-  --color-icon-screen: rgb(255 255 255 / 0.12);
-  --color-icon-play-1: #ffffff;
-  --color-icon-play-2: #d1d1d6;
+  --color-icon-bg-1: #2c2c2e;
+  --color-icon-bg-2: #050506;
+  --color-icon-screen: rgb(255 255 255 / 0.10);
+  --color-icon-play-1: #f2f2f7;
+  --color-icon-play-2: #c7c7cc;
   --color-icon-edge: rgb(255 255 255 / 0.1);
 
   /* Errors/destructive actions and configuration warnings -- Tailwind's
@@ -116,11 +116,11 @@
   --color-star: #b45309;
   --color-star-dim: #fde7bf;
 
-  --color-icon-bg-1: #ffffff;
-  --color-icon-bg-2: #e6e6eb;
-  --color-icon-screen: rgb(0 0 0 / 0.07);
-  --color-icon-play-1: #3a3a3e;
-  --color-icon-play-2: #000000;
+  --color-icon-bg-1: #4a4a4f;
+  --color-icon-bg-2: #1c1c1e;
+  --color-icon-screen: rgb(255 255 255 / 0.12);
+  --color-icon-play-1: #ffffff;
+  --color-icon-play-2: #e5e5ea;
   --color-icon-edge: rgb(0 0 0 / 0.1);
 
   --color-danger: #dc2626;
