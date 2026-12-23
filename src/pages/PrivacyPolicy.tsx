@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'November 29, 2026'
+const LAST_UPDATED = 'December 23, 2026'
 
 /** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
             ],
             [
               'What you add',
-              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, who you follow, and who you block.',
+              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, your reactions, who you follow, and who you block.',
             ],
             [
               'Reports',
@@ -45,6 +45,10 @@ export default function PrivacyPolicy() {
           Your location, contacts, photos, browsing, or advertising identifier. TV Box has no analytics, advertising, or
           tracking software in it.
         </p>
+        <p>
+          When you import your history in the iPhone app, the pictures and files you choose are read on your device and
+          never uploaded. TV Box looks up the show names it finds, and saves only the shows and episodes you confirm.
+        </p>
       </LegalSection>
 
       <LegalSection title="How it's used">
@@ -57,8 +61,8 @@ export default function PrivacyPolicy() {
 
       <LegalSection title="Who sees your activity">
         <p>
-          Other members can see your name, username, what you&apos;ve watched, your ratings, lists, and follows, in the
-          app and on this website. Your email address and date of birth are never shown. Anyone you block, and anyone who
+          Other members can see your name, username, what you&apos;ve watched, your ratings, reactions, lists, and
+          follows, in the app and on this website. Your email address and date of birth are never shown. Anyone you block, and anyone who
           blocks you, no longer sees your activity, and you no longer see theirs.
         </p>
       </LegalSection>
@@ -78,7 +82,7 @@ export default function PrivacyPolicy() {
             ],
             [
               'TMDB, OMDb, TVmaze, and Movie of the Night',
-              'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs and your country, never your account.',
+              'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs, the show names you search for or import, and your country, never your account.',
             ],
           ]}
         />
