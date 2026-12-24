@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'December 23, 2026'
+const LAST_UPDATED = 'December 24, 2026'
 
 /** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
@@ -46,8 +46,8 @@ export default function PrivacyPolicy() {
           tracking software in it.
         </p>
         <p>
-          When you import your history in the iPhone app, the pictures and files you choose are read on your device and
-          never uploaded. TV Box looks up the show names it finds, and saves only the shows and episodes you confirm.
+          When you import your history or find a show with the camera in the iPhone app, the pictures and files are read on
+          your device and never uploaded. TV Box looks up the show names it finds, and saves only the shows and episodes you confirm.
         </p>
       </LegalSection>
 
