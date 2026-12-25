@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'December 24, 2026'
+const LAST_UPDATED = 'December 25, 2026'
 
 /** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
@@ -81,7 +81,7 @@ export default function PrivacyPolicy() {
               "receives problem reports you choose to send, filed as public issues on TV Box's GitHub page with your username, so leave personal details out of them.",
             ],
             [
-              'TMDB, OMDb, TVmaze, Wikidata, and Movie of the Night',
+              'TMDB, Trakt, OMDb, TVmaze, Wikidata, and Movie of the Night',
               'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs, the show names you search for or import, and your country, never your account.',
             ],
           ]}
