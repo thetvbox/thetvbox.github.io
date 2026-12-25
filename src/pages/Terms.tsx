@@ -52,11 +52,10 @@ export default function Terms() {
 
       <LegalSection title="Other services and trademarks">
         <p>
-          Show details and artwork come from TMDB, and other details from Trakt, OMDb, TVmaze, Wikidata, JustWatch, and
-          Movie of the Night. TV Box isn&apos;t endorsed or certified by any of them. Show names, artwork, and the names
-          and logos of streaming services, IMDb, and Rotten Tomatoes belong to their owners and appear only to identify
-          them. Links that
-          open another service are governed by that service&apos;s own terms.
+          Show details and artwork come from TMDB, and other details from Trakt, OMDb, TVmaze, JustWatch, and Movie of
+          the Night. TV Box isn&apos;t endorsed or certified by any of them. Show names, artwork, and the names and
+          logos of streaming services, IMDb, and Rotten Tomatoes belong to their owners and appear only to identify
+          them. Links that open another service are governed by that service&apos;s own terms.
         </p>
       </LegalSection>
 
