@@ -25,6 +25,10 @@ export default function PrivacyPolicy() {
               'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, your reactions, who you follow, and who you block.',
             ],
             [
+              'Profile picture',
+              "the photo, Memoji, or other image you choose in the iPhone app, if you add one. Only the finished picture is saved, without where or when the photo was taken, and it's deleted when you change it.",
+            ],
+            [
               'Reports',
               "when you report a member: who, why, and anything you add. When you report a problem: what you wrote, your username, your app version, and your device's model and system version.",
             ],
@@ -42,7 +46,7 @@ export default function PrivacyPolicy() {
 
       <LegalSection title="What TV Box doesn't collect">
         <p>
-          Your location, contacts, photos, browsing, or advertising identifier. TV Box has no analytics, advertising, or
+          Your location, contacts, photo library, browsing, or advertising identifier. TV Box has no analytics, advertising, or
           tracking software in it.
         </p>
         <p>
@@ -61,8 +65,8 @@ export default function PrivacyPolicy() {
 
       <LegalSection title="Who sees your activity">
         <p>
-          Other members can see your name, username, what you&apos;ve watched, your ratings, reactions, lists, and
-          follows, in the app and on this website. Your email address and date of birth are never shown. Anyone you block, and anyone who
+          Other members can see your name, username, profile picture, what you&apos;ve watched, your ratings, reactions,
+          lists, and follows, in the app and on this website. A picture also opens for anyone who has its web address. Your email address and date of birth are never shown. Anyone you block, and anyone who
           blocks you, no longer sees your activity, and you no longer see theirs.
         </p>
       </LegalSection>

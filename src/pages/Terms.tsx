@@ -21,8 +21,8 @@ export default function Terms() {
 
       <LegalSection title="Community rules">
         <p>
-          TV Box has zero tolerance for objectionable content and abusive members. In your name, username, lists, and
-          anything else you add, don&apos;t:
+          TV Box has zero tolerance for objectionable content and abusive members. In your name, username, profile
+          picture, lists, and anything else you add, don&apos;t:
         </p>
         <LegalList
           items={[
