@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'November 29, 2026'
+const LAST_UPDATED = 'December 24, 2026'
 
 /** The terms of use, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function Terms() {
@@ -52,10 +52,10 @@ export default function Terms() {
 
       <LegalSection title="Other services and trademarks">
         <p>
-          Show details and artwork come from TMDB, and other details from OMDb, TVmaze, JustWatch, and Movie of the Night.
-          TV Box isn&apos;t endorsed or certified by any of them. Show names, artwork, and the names and logos of streaming
-          services, IMDb, and Rotten Tomatoes belong to their owners and appear only to identify them. Links that open
-          another service are governed by that service&apos;s own terms.
+          Show details and artwork come from TMDB, and other details from OMDb, TVmaze, Wikidata, JustWatch, and Movie of
+          the Night. TV Box isn&apos;t endorsed or certified by any of them. Show names, artwork, and the names and logos of
+          streaming services, IMDb, and Rotten Tomatoes belong to their owners and appear only to identify them. Links that
+          open another service are governed by that service&apos;s own terms.
         </p>
       </LegalSection>
 

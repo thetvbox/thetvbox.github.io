@@ -24,7 +24,7 @@ describe('legal pages', () => {
   it('the privacy policy names every provider and links back to the terms', () => {
     renderPage(<PrivacyPolicy />)
     expect(document.title).toContain('Privacy Policy')
-    for (const provider of ['Supabase', 'Google', 'Apple', 'GitHub', 'TMDB, OMDb, TVmaze, and Movie of the Night']) {
+    for (const provider of ['Supabase', 'Google', 'Apple', 'GitHub', 'TMDB, OMDb, TVmaze, Wikidata, and Movie of the Night']) {
       expect(screen.getByText(`${provider}:`)).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms')

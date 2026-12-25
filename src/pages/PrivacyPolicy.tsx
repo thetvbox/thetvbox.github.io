@@ -81,7 +81,7 @@ export default function PrivacyPolicy() {
               "receives problem reports you choose to send, filed as public issues on TV Box's GitHub page with your username, so leave personal details out of them.",
             ],
             [
-              'TMDB, OMDb, TVmaze, and Movie of the Night',
+              'TMDB, OMDb, TVmaze, Wikidata, and Movie of the Night',
               'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs, the show names you search for or import, and your country, never your account.',
             ],
           ]}
