@@ -34,7 +34,7 @@ export default function PrivacyPolicy() {
             ],
             [
               'Only if you turn them on',
-              'a notification token, so TV Box can tell you about new episodes and follows; and a personal token for Siri shortcuts.',
+              'a notification token, so TV Box can tell you when someone follows you or reacts to you, and when people you follow rate or finish a show; and a personal token for Siri shortcuts.',
             ],
             [
               'Age range',
