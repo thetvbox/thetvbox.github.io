@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'December 25, 2026'
+const LAST_UPDATED = 'December 26, 2026'
 
 /** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
@@ -85,7 +85,11 @@ export default function PrivacyPolicy() {
               "receives problem reports you choose to send, filed as public issues on TV Box's GitHub page with your username, so leave personal details out of them.",
             ],
             [
-              'TMDB, Trakt, OMDb, TVmaze, and Movie of the Night',
+              'Trakt',
+              "supplies the IMDb and Rotten Tomatoes scores in the iPhone app. The app sends Trakt only a show's ID, never your account, name, or email, though Trakt sees your IP address, as any website does. TV Box never signs in to a Trakt account, so there's nothing to disconnect.",
+            ],
+            [
+              'TMDB, OMDb, TVmaze, and Movie of the Night',
               'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs, the show names you search for or import, and your country, never your account.',
             ],
           ]}
