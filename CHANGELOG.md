@@ -21,6 +21,8 @@ All notable changes to TV Box are documented here. Format loosely follows
 
 ### Security
 
+- New accounts are made only in the iPhone and iPad app, which can prove it's
+  the real one; the website is for signing in.
 - Members' emails are kept where only the server can read them.
 - Bug reports need a signed-in member, carry their own username, and can't
   mention anyone on GitHub; passkey lookups have a daily limit and no longer

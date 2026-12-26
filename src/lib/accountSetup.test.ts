@@ -10,7 +10,7 @@ vi.mock('./supabase', () => ({
 }))
 
 import { supabase } from './supabase'
-import { claimAccount, createAccount, endPendingSession, sendEmailCode, verifyEmailCode } from './accountSetup'
+import { claimAccount, endPendingSession, sendEmailCode, verifyEmailCode } from './accountSetup'
 
 const login = { id: 'auth-1', email: 'Bob@Example.com' }
 
@@ -50,37 +50,6 @@ describe('verifyEmailCode', () => {
   it('reports a wrong code', async () => {
     vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({ data: {}, error: new Error('expired') } as never)
     await expect(verifyEmailCode('bob@example.com', '000000')).rejects.toThrow('That code didn’t work.')
-  })
-})
-
-describe('createAccount', () => {
-  it('creates the account for the confirmed login without reading it back', async () => {
-    const builder = mockFrom({ data: null, error: null })
-
-    const account = await createAccount(' bob ')
-
-    expect(supabase.rpc).not.toHaveBeenCalled()
-    expect(account).toMatchObject({ email: 'bob@example.com', username: 'bob' })
-    expect(builder.insert).toHaveBeenCalledWith({ id: account.id, email: 'bob@example.com', username: 'bob', auth_user_id: 'auth-1' })
-    expect(builder.select).not.toHaveBeenCalled()
-  })
-
-  it('refuses without a confirmed login', async () => {
-    vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: null }, error: null } as never)
-    await expect(createAccount('bob')).rejects.toThrow('Confirm your email again')
-    expect(supabase.from).not.toHaveBeenCalled()
-  })
-
-  it('explains a taken username or email', async () => {
-    mockFrom({ error: { code: '23505', message: 'duplicate key value violates unique constraint "users_username_key"' } })
-    await expect(createAccount('bob')).rejects.toThrow('That username is taken. Try another.')
-    mockFrom({ error: { code: '23505', message: 'duplicate key value violates unique constraint "users_email_lower_key"' } })
-    await expect(createAccount('bob')).rejects.toThrow('An account with that email already exists.')
-  })
-
-  it('passes on any other insert error', async () => {
-    mockFrom({ error: { code: '42501', message: 'new row violates row-level security policy' } })
-    await expect(createAccount('bob')).rejects.toThrow('new row violates row-level security policy')
   })
 })
 
