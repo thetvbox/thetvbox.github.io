@@ -168,7 +168,6 @@ describe('Login', () => {
   it("asks an account without a passkey to confirm its email first", async () => {
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({
       status: 'no_credentials',
-      user: { id: 'u1', username: 'bob' },
     })
     renderLogin()
     await enterEmail('bob@example.com')
@@ -182,7 +181,6 @@ describe('Login', () => {
     vi.mocked(useAuth).mockReturnValue(authValue({ signIn }))
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({
       status: 'no_credentials',
-      user: { id: 'u1', username: 'bob' },
     })
     vi.mocked(fetchRegistrationOptions).mockResolvedValue(fakeRegOptions)
     vi.mocked(registerPasskey).mockResolvedValue(bob)
@@ -199,7 +197,7 @@ describe('Login', () => {
   })
 
   it('rejects an email code that is not all digits of the right length', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     renderLogin()
     await enterEmail('bob@example.com')
     await enterEmailCode('12')
@@ -208,7 +206,7 @@ describe('Login', () => {
   })
 
   it('shows the error when the email code is wrong', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     vi.mocked(verifyEmailCode).mockRejectedValue(new Error('That code didn’t work.'))
     renderLogin()
     await enterEmail('bob@example.com')
@@ -274,7 +272,7 @@ describe('Login', () => {
   })
 
   it('lets a cancelled passkey setup be retried', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     vi.mocked(fetchRegistrationOptions).mockResolvedValue(fakeRegOptions)
     vi.mocked(registerPasskey).mockRejectedValue(new PasskeyCancelledError())
     renderLogin()
@@ -287,7 +285,7 @@ describe('Login', () => {
   })
 
   it('ends the half-finished session when going back from the code step', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     renderLogin()
     await enterEmail('bob@example.com')
     await screen.findByText('Confirm email')

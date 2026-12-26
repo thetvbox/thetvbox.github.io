@@ -21,6 +21,12 @@ All notable changes to TV Box are documented here. Format loosely follows
 
 ### Security
 
+- Members' emails are kept where only the server can read them.
+- Bug reports need a signed-in member, carry their own username, and can't
+  mention anyone on GitHub; passkey lookups have a daily limit and no longer
+  say whose account an email belongs to.
+- The site runs only its own code and talks only to its own data sources, and
+  other sites can't show it inside theirs.
 - `supabase/schema.sql` no longer carries the original open "Anyone can ..."
   access rules, which would have reopened every table if it were re-run on
   production. Access rules come only from the `tv-box-native` migrations;

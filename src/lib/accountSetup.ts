@@ -3,7 +3,7 @@ import { RPC_CLAIM_ACCOUNT, TABLE_USERS } from './constants'
 import type { AppUser } from '../types'
 
 const UNIQUE_VIOLATION = '23505'
-const ACCOUNT_COLUMNS = 'id, email, username, created_at'
+const ACCOUNT_COLUMNS = 'id, username, created_at'
 
 /** Lowercases and trims an email address the way accounts store it. */
 function normalizeEmail(email: string): string {
@@ -54,7 +54,8 @@ export async function claimAccount(): Promise<AppUser> {
   if (error || typeof accountId !== 'string') throw new Error('We couldn’t match that email to an account.')
   const { data, error: readError } = await supabase.from(TABLE_USERS).select(ACCOUNT_COLUMNS).eq('id', accountId).single()
   if (readError || !data) throw new Error('We couldn’t load your account. Try again.')
-  return data as AppUser
+  const { data: login } = await supabase.auth.getUser()
+  return { ...data, email: login.user?.email ?? '' } as AppUser
 }
 
 /** Ends the session of a sign-up that was left part-way. */

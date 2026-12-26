@@ -5,6 +5,11 @@
     <script>
       // Sets the theme class before first paint (no flash); ThemeContext stays the source of truth afterward.
       (function () {
+        // Another site can't show TV Box inside its own page and trick someone into tapping it.
+        if (window.top !== window.self) {
+          document.documentElement.style.display = 'none'
+          return
+        }
         try {
           var stored = localStorage.getItem('tvbox-theme')
           var theme =

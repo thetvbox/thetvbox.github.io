@@ -63,15 +63,12 @@ describe('fetchAuthenticationOptions', () => {
     expect(await fetchAuthenticationOptions('nobody@example.com')).toEqual({ status: 'no_user' })
   })
 
-  it('returns no_credentials with the user summary when the account has no passkey yet', async () => {
+  it('returns no_credentials when the account has no passkey yet', async () => {
     vi.mocked(supabase.functions.invoke).mockResolvedValue({
       data: null,
-      error: httpError({ error: 'No passkey yet.', reason: 'no_credentials', user: { id: 'u1', username: 'bob' } }),
+      error: httpError({ error: 'No passkey yet.', reason: 'no_credentials', user: {} }),
     } as never)
-    expect(await fetchAuthenticationOptions('bob@example.com')).toEqual({
-      status: 'no_credentials',
-      user: { id: 'u1', username: 'bob' },
-    })
+    expect(await fetchAuthenticationOptions('bob@example.com')).toEqual({ status: 'no_credentials' })
   })
 
   it('throws with the server message for any other failure', async () => {

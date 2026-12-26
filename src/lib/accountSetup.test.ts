@@ -87,10 +87,18 @@ describe('createAccount', () => {
 describe('claimAccount', () => {
   it('links the login to the account with the same email and returns it', async () => {
     vi.mocked(supabase.rpc).mockResolvedValue({ data: 'u1', error: null } as never)
-    const builder = mockFrom({ data: { id: 'u1', email: 'bob@example.com', username: 'bob', created_at: 'x' }, error: null })
-    expect(await claimAccount()).toMatchObject({ id: 'u1', username: 'bob' })
+    const builder = mockFrom({ data: { id: 'u1', username: 'bob', created_at: 'x' }, error: null })
+    expect(await claimAccount()).toEqual({ id: 'u1', username: 'bob', created_at: 'x', email: login.email })
+    expect(builder.select).toHaveBeenCalledWith('id, username, created_at')
     expect(supabase.rpc).toHaveBeenCalledWith('claim_account_by_email')
     expect(builder.eq).toHaveBeenCalledWith('id', 'u1')
+  })
+
+  it('claims an account even when the login\'s email cannot be read', async () => {
+    vi.mocked(supabase.rpc).mockResolvedValue({ data: 'u1', error: null } as never)
+    vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: null }, error: null } as never)
+    mockFrom({ data: { id: 'u1', username: 'bob', created_at: 'x' }, error: null })
+    expect((await claimAccount()).email).toBe('')
   })
 
   it('reports an email that matches no account', async () => {

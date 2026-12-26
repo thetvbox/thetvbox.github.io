@@ -37,10 +37,9 @@ export function isPasskeySupported(): boolean {
 interface FunctionErrorInfo {
   message: string
   reason?: string
-  user?: { id: string; username: string }
 }
 
-/** Reads the structured {error, reason, user?} body off a failed function invocation, when there is one. */
+/** Reads the structured {error, reason} body off a failed function invocation, when there is one. */
 async function readFunctionError(error: unknown): Promise<FunctionErrorInfo> {
   if (error instanceof FunctionsHttpError) {
     try {
@@ -48,7 +47,6 @@ async function readFunctionError(error: unknown): Promise<FunctionErrorInfo> {
       return {
         message: typeof body?.error === 'string' ? body.error : 'Something went wrong. Try again.',
         reason: typeof body?.reason === 'string' ? body.reason : undefined,
-        user: body?.user,
       }
     } catch {}
   }
@@ -58,15 +56,15 @@ async function readFunctionError(error: unknown): Promise<FunctionErrorInfo> {
 type AuthenticationOptionsResult =
   | { status: 'ready'; options: PublicKeyCredentialRequestOptionsJSON }
   | { status: 'no_user' }
-  | { status: 'no_credentials'; user: { id: string; username: string } }
+  | { status: 'no_credentials' }
 
 /** Looks up whether an email can sign in with a passkey yet, and if so, fetches the sign-in challenge. */
 export async function fetchAuthenticationOptions(email: string): Promise<AuthenticationOptionsResult> {
   const { data, error } = await supabase.functions.invoke(FN.authenticationOptions, { body: { email } })
   if (error) {
-    const { message, reason, user } = await readFunctionError(error)
+    const { message, reason } = await readFunctionError(error)
     if (reason === 'no_user') return { status: 'no_user' }
-    if (reason === 'no_credentials' && user) return { status: 'no_credentials', user }
+    if (reason === 'no_credentials') return { status: 'no_credentials' }
     throw new Error(message)
   }
   return { status: 'ready', options: data.options as PublicKeyCredentialRequestOptionsJSON }

@@ -1,17 +1,23 @@
+import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { contentSecurityPolicyPlugin } from './scripts/contentSecurityPolicy.ts'
 
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf-8'))
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    contentSecurityPolicyPlugin(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL || 'https://placeholder.supabase.co'),
+  ],
   test: {
     environment: 'jsdom',
     globals: false,
@@ -40,4 +46,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
