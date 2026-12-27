@@ -1,5 +1,34 @@
 {
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "YN93575Y2Z.com.thetvbox.ios"
+        ],
+        "components": [
+          {
+            "/": "/",
+            "#": "/u/*/*",
+            "exclude": true,
+            "comment": "Lists and show diaries open on the website"
+          },
+          {
+            "/": "/",
+            "#": "/u/*",
+            "comment": "Someone's profile"
+          },
+          {
+            "/": "/",
+            "#": "/show/*",
+            "comment": "A show"
+          }
+        ]
+      }
+    ]
+  },
   "webcredentials": {
-    "apps": ["YN93575Y2Z.com.thetvbox.ios"]
+    "apps": [
+      "YN93575Y2Z.com.thetvbox.ios"
+    ]
   }
 }
