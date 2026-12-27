@@ -52,6 +52,18 @@ function buildPushContent(n: NotificationRow): { title: string; body: string; ur
   }
 }
 
+/** The browsers' own push services, the only places a push is ever sent, as the database's rule on endpoints also says. */
+const PUSH_HOSTS = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/
+
+function isPushService(endpoint: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(endpoint)
+    return protocol === 'https:' && PUSH_HOSTS.test(hostname)
+  } catch {
+    return false
+  }
+}
+
 /** How long after a notification is created it can still be pushed. */
 const PUSH_WINDOW_MS = 5 * 60 * 1000
 
@@ -93,7 +105,7 @@ async function sendWebPush(
   let sent = 0
   const deadIds: string[] = []
   await Promise.all(
-    subscriptions.map(async (sub) => {
+    subscriptions.filter((sub) => isPushService(sub.endpoint)).map(async (sub) => {
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

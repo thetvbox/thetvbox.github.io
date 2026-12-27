@@ -1,9 +1,6 @@
 import { supabase } from './supabase'
-import { RPC_CLAIM_ACCOUNT, TABLE_USERS } from './constants'
+import { MEMBER_COLUMNS, RPC_CLAIM_ACCOUNT, TABLE_USERS } from './constants'
 import type { AppUser } from '../types'
-
-const UNIQUE_VIOLATION = '23505'
-const ACCOUNT_COLUMNS = 'id, email, username, created_at'
 
 /** Lowercases and trims an email address the way accounts store it. */
 function normalizeEmail(email: string): string {
@@ -22,39 +19,14 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
   if (error) throw new Error('That code didn’t work. Check it, or go back and send a new one.')
 }
 
-/** Creates the account for the confirmed login. */
-export async function createAccount(username: string): Promise<AppUser> {
-  const { data } = await supabase.auth.getUser()
-  const login = data.user
-  if (!login?.email) throw new Error('Confirm your email again to finish creating your account.')
-
-  const account: AppUser = {
-    id: crypto.randomUUID(),
-    email: normalizeEmail(login.email),
-    username: username.trim(),
-    created_at: new Date().toISOString(),
-  }
-  const { error } = await supabase
-    .from(TABLE_USERS)
-    .insert({ id: account.id, email: account.email, username: account.username, auth_user_id: login.id })
-  if (error) {
-    if (error.code === UNIQUE_VIOLATION) {
-      throw new Error(
-        error.message.includes('username') ? 'That username is taken. Try another.' : 'An account with that email already exists.',
-      )
-    }
-    throw new Error(error.message)
-  }
-  return account
-}
-
 /** Links the confirmed login to the existing account with the same email, and returns that account. */
 export async function claimAccount(): Promise<AppUser> {
   const { data: accountId, error } = await supabase.rpc(RPC_CLAIM_ACCOUNT)
   if (error || typeof accountId !== 'string') throw new Error('We couldn’t match that email to an account.')
-  const { data, error: readError } = await supabase.from(TABLE_USERS).select(ACCOUNT_COLUMNS).eq('id', accountId).single()
+  const { data, error: readError } = await supabase.from(TABLE_USERS).select(MEMBER_COLUMNS).eq('id', accountId).single()
   if (readError || !data) throw new Error('We couldn’t load your account. Try again.')
-  return data as AppUser
+  const { data: login } = await supabase.auth.getUser()
+  return { ...data, email: login.user?.email ?? '' } as AppUser
 }
 
 /** Ends the session of a sign-up that was left part-way. */

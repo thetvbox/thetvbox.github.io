@@ -40,6 +40,7 @@ insert into public.users (id, email, username) values
 insert into public.user_auth_links (auth_user_id, user_id, provider) values
   ('00000000-0000-0000-0000-0000000003a1', '00000000-0000-0000-0000-0000000003b1', 'passkey'),
   ('00000000-0000-0000-0000-0000000003a2', '00000000-0000-0000-0000-0000000003b2', 'passkey');
+insert into public.moderators (user_id) values ('00000000-0000-0000-0000-0000000003b2');
 insert into public.follows (follower_id, followed_id) values
   ('00000000-0000-0000-0000-0000000003b2', '00000000-0000-0000-0000-0000000003b1');
 
@@ -55,17 +56,14 @@ delete from public.notifications where show_id = 999999901;
 do $$
 declare
   failed boolean := false;
+  readable bigint;
 begin
-  -- Someone without an account can't record splits.
-  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000003a9","role":"authenticated"}', true);
+  -- Ada isn't a moderator, so what she records is passed over without an error.
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000003a1","role":"authenticated"}', true);
   set local role authenticated;
-  begin
-    perform public.record_season_splits(999999901, '[{"tmdb_season":1,"part_sizes":[5,5]}]');
-  exception when insufficient_privilege then
-    failed := true;
-  end;
+  perform public.record_season_splits(999999901, '[{"tmdb_season":1,"part_sizes":[2,8]}]');
   reset role;
-  perform pg_temp.expect('a login without an account cannot record splits', failed, true);
+  perform pg_temp.expect('a member can''t renumber everyone''s seasons', (select count(*) from public.season_splits where show_id = 999999901), 0::bigint);
 
   -- Members can't write the table directly.
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000003a2","role":"authenticated"}', true);
@@ -76,12 +74,15 @@ begin
   exception when insufficient_privilege then
     failed := true;
   end;
-  perform pg_temp.expect('members cannot insert splits directly', failed, true);
-
-  -- Bob records Lupin's split; Ada's log is renumbered for everyone.
-  perform public.record_season_splits(999999901, '[{"tmdb_season":1,"part_sizes":[5,5]}]');
-  perform pg_temp.expect('members can read splits', (select count(*) from public.season_splits where show_id = 999999901), 1::bigint);
   reset role;
+  perform pg_temp.expect('members cannot insert splits directly', failed, true);
+  set local role authenticated;
+
+  -- Bob, a moderator, records Lupin's split; Ada's log is renumbered for everyone.
+  perform public.record_season_splits(999999901, '[{"tmdb_season":1,"part_sizes":[5,5]}]');
+  readable := (select count(*) from public.season_splits where show_id = 999999901);
+  reset role;
+  perform pg_temp.expect('members can read splits', readable, 1::bigint);
 end $$;
 
 select pg_temp.expect('the log now has four seasons of 5, 5, 7 and 8',
@@ -97,7 +98,7 @@ select pg_temp.expect('renumbering a finished show tells no followers',
 
 -- Recording the same split again changes nothing; a new split later renumbers from the current numbering.
 select public.record_season_splits(999999901, '[{"tmdb_season":1,"part_sizes":[5,5]}]')
-from (select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000003a1","role":"authenticated"}', true)) c;
+from (select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000003a2","role":"authenticated"}', true)) c;
 select pg_temp.expect('recording a known split again keeps the numbering',
   (select string_agg(n::text, ',' order by s) from (select season_number s, count(*) n from public.episode_watched where show_id = 999999901 group by 1) x),
   '5,5,7,8');

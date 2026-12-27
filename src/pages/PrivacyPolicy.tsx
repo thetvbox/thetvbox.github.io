@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'November 29, 2026'
+const LAST_UPDATED = 'December 26, 2026'
 
 /** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
@@ -22,7 +22,11 @@ export default function PrivacyPolicy() {
             ],
             [
               'What you add',
-              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, who you follow, and who you block.',
+              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, your reactions, who you follow, and who you block.',
+            ],
+            [
+              'Profile picture',
+              "the photo, Memoji, or other image you choose in the iPhone app, if you add one. Only the finished picture is saved, without where or when the photo was taken, and it's deleted when you change it.",
             ],
             [
               'Reports',
@@ -30,7 +34,7 @@ export default function PrivacyPolicy() {
             ],
             [
               'Only if you turn them on',
-              'a notification token, so TV Box can tell you about new episodes and follows; and a personal token for Siri shortcuts.',
+              'a notification token, so TV Box can tell you when someone follows you or reacts to you, and when people you follow rate or finish a show; and a personal token for Siri shortcuts.',
             ],
             [
               'Age range',
@@ -42,8 +46,12 @@ export default function PrivacyPolicy() {
 
       <LegalSection title="What TV Box doesn't collect">
         <p>
-          Your location, contacts, photos, browsing, or advertising identifier. TV Box has no analytics, advertising, or
+          Your location, contacts, photo library, browsing, or advertising identifier. TV Box has no analytics, advertising, or
           tracking software in it.
+        </p>
+        <p>
+          When you import your history or find a show with the camera in the iPhone app, the pictures and files are read on
+          your device and never uploaded. TV Box looks up the show names it finds, and saves only the shows and episodes you confirm.
         </p>
       </LegalSection>
 
@@ -57,8 +65,8 @@ export default function PrivacyPolicy() {
 
       <LegalSection title="Who sees your activity">
         <p>
-          Other members can see your name, username, what you&apos;ve watched, your ratings, lists, and follows, in the
-          app and on this website. Your email address and date of birth are never shown. Anyone you block, and anyone who
+          Other members can see your name, username, profile picture, what you&apos;ve watched, your ratings, reactions,
+          lists, and follows, in the app and on this website. A picture also opens for anyone who has its web address. Your email address and date of birth are never shown. Anyone you block, and anyone who
           blocks you, no longer sees your activity, and you no longer see theirs.
         </p>
       </LegalSection>
@@ -70,15 +78,19 @@ export default function PrivacyPolicy() {
             ['Google', 'delivers sign-in codes to your email address through Gmail.'],
             [
               'Apple',
-              "handles Sign in with Apple, passkeys, notifications, and age ranges, through iOS's own sign-in and system features.",
+              "handles Sign in with Apple, passkeys, notifications, and age ranges, through iOS's own sign-in and system features. To keep bots out, the app also asks Apple to confirm that it's the real TV Box on a real device; TV Box keeps only the answer and an identifier for that check.",
             ],
             [
               'GitHub',
               "receives problem reports you choose to send, filed as public issues on TV Box's GitHub page with your username, so leave personal details out of them.",
             ],
             [
+              'Trakt',
+              "supplies the IMDb and Rotten Tomatoes scores in the iPhone app. The app sends Trakt only a show's ID, never your account, name, or email, though Trakt sees your IP address, as any website does. TV Box never signs in to a Trakt account, so there's nothing to disconnect.",
+            ],
+            [
               'TMDB, OMDb, TVmaze, and Movie of the Night',
-              'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs and your country, never your account.',
+              'supply show details, artwork, scores, air dates, and where shows stream. They receive show IDs, the show names you search for or import, and your country, never your account.',
             ],
           ]}
         />

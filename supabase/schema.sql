@@ -435,20 +435,7 @@ create index if not exists notifications_actor_id_idx on public.notifications (a
 alter table public.notifications enable row level security;
 
 -- Follow: notify the person being followed.
-create or replace function public.notify_on_follow()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  insert into public.notifications (user_id, actor_id, actor_username, type)
-  select new.followed_id, new.follower_id, u.username, 'follow'
-  from public.users u
-  where u.id = new.follower_id;
-  return new;
-end;
-$$;
+-- public.notify_on_follow() is defined by the tv-box-native migrations, which limit how often it tells anyone.
 
 drop trigger if exists trg_notify_on_follow on public.follows;
 create trigger trg_notify_on_follow
@@ -467,22 +454,7 @@ revoke execute on function public.notify_on_follow() from public, anon, authenti
 -- (not UPDATE) so editing an existing rating doesn't re-notify everyone --
 -- upsertShowRating's onConflict makes a changed rating an UPDATE, not a
 -- fresh INSERT.
-create or replace function public.notify_on_show_rating()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  insert into public.notifications (user_id, actor_id, actor_username, type, show_id, show_name, show_poster_path, rating)
-  select f.follower_id, new.user_id, u.username, 'show_rated', new.show_id, new.show_name, new.show_poster_path, new.rating
-  from public.follows f
-  join public.users u on u.id = new.user_id
-  where f.followed_id = new.user_id
-    and f.follower_id <> new.user_id;
-  return new;
-end;
-$$;
+-- public.notify_on_show_rating() is defined by the tv-box-native migrations, which limit how often it tells anyone.
 
 drop trigger if exists trg_notify_on_show_rating on public.show_ratings;
 create trigger trg_notify_on_show_rating
@@ -496,47 +468,7 @@ revoke execute on function public.notify_on_show_rating() from public, anon, aut
 -- (the existing-notification check guards against re-notifying on every
 -- later re-mark/overwrite of an already-finished show, e.g. "mark season
 -- watched" overwriting dates on already-watched episodes).
-create or replace function public.notify_on_show_finished()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  watched_count integer;
-  already_notified boolean;
-begin
-  if new.show_total_episodes is null or new.show_total_episodes <= 0 then
-    return new;
-  end if;
-
-  select count(*) into watched_count
-  from public.episode_watched
-  where user_id = new.user_id and show_id = new.show_id;
-
-  if watched_count < new.show_total_episodes then
-    return new;
-  end if;
-
-  select exists(
-    select 1 from public.notifications
-    where actor_id = new.user_id and show_id = new.show_id and type = 'show_finished'
-  ) into already_notified;
-
-  if already_notified then
-    return new;
-  end if;
-
-  insert into public.notifications (user_id, actor_id, actor_username, type, show_id, show_name, show_poster_path, episode_count)
-  select f.follower_id, new.user_id, u.username, 'show_finished', new.show_id, new.show_name, new.show_poster_path, new.show_total_episodes
-  from public.follows f
-  join public.users u on u.id = new.user_id
-  where f.followed_id = new.user_id
-    and f.follower_id <> new.user_id;
-
-  return new;
-end;
-$$;
+-- public.notify_on_show_finished() is defined by the tv-box-native migrations, which limit how often it tells anyone.
 
 drop trigger if exists trg_notify_on_show_finished on public.episode_watched;
 create trigger trg_notify_on_show_finished
@@ -753,52 +685,6 @@ begin
 end;
 $$;
 
--- Lets the finished-show notification skip rows that are only being renumbered.
-create or replace function public.notify_on_show_finished()
-returns trigger
-language plpgsql
-security definer
-set search_path to 'public'
-as $function$
-declare
-  watched_count integer;
-  already_notified boolean;
-begin
-  if current_setting('app.renumbering_seasons', true) = 'on' then
-    return new;
-  end if;
-  if new.show_total_episodes is null or new.show_total_episodes <= 0 then
-    return new;
-  end if;
-
-  select count(*) into watched_count
-  from public.episode_watched
-  where user_id = new.user_id and show_id = new.show_id;
-
-  if watched_count < new.show_total_episodes then
-    return new;
-  end if;
-
-  select exists(
-    select 1 from public.notifications
-    where actor_id = new.user_id and show_id = new.show_id and type = 'show_finished'
-  ) into already_notified;
-
-  if already_notified then
-    return new;
-  end if;
-
-  insert into public.notifications (user_id, actor_id, actor_username, type, show_id, show_name, show_poster_path, episode_count)
-  select f.follower_id, new.user_id, u.username, 'show_finished', new.show_id, new.show_name, new.show_poster_path, new.show_total_episodes
-  from public.follows f
-  join public.users u on u.id = new.user_id
-  where f.followed_id = new.user_id
-    and f.follower_id <> new.user_id;
-
-  return new;
-end;
-$function$;
-
 -- Records newly found splits for a show (never removing one) and renumbers everyone's watch log and season ratings to match.
 -- It changes other members' rows, so it runs as its owner from the private schema the API doesn't serve.
 create schema if not exists private;
@@ -861,12 +747,7 @@ revoke all on function private.record_season_splits(integer, jsonb) from public,
 grant execute on function private.record_season_splits(integer, jsonb) to authenticated, service_role;
 
 -- The API name the app calls, running as the caller.
-create or replace function public.record_season_splits(p_show_id integer, p_splits jsonb)
-returns void
-language sql
-security invoker
-set search_path = ''
-as $$ select private.record_season_splits(p_show_id, p_splits) $$;
+-- public.record_season_splits() is defined by the tv-box-native migrations, which take it only from a moderator.
 revoke all on function public.record_season_splits(integer, jsonb) from public, anon;
 grant execute on function public.record_season_splits(integer, jsonb) to authenticated, service_role;
 

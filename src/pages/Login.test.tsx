@@ -9,7 +9,6 @@ vi.mock('../lib/supabase', () => ({ isSupabaseConfigured: true }))
 vi.mock('../lib/accountSetup', () => ({
   sendEmailCode: vi.fn(),
   verifyEmailCode: vi.fn(),
-  createAccount: vi.fn(),
   claimAccount: vi.fn(),
   endPendingSession: vi.fn(),
 }))
@@ -34,7 +33,8 @@ import {
   registerPasskey,
   signInWithPasskey,
 } from '../lib/passkey'
-import { claimAccount, createAccount, endPendingSession, sendEmailCode, verifyEmailCode } from '../lib/accountSetup'
+import { APP_STORE_URL } from '../lib/constants'
+import { claimAccount, endPendingSession, sendEmailCode, verifyEmailCode } from '../lib/accountSetup'
 import Login from './Login'
 import type { AppUser } from '../types'
 
@@ -68,12 +68,6 @@ async function enterEmail(email: string) {
   fireEvent.click(screen.getByText('Continue'))
 }
 
-async function chooseUsername(username: string) {
-  await screen.findByPlaceholderText('username')
-  fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: username } })
-  fireEvent.click(screen.getByText('Continue'))
-}
-
 async function enterEmailCode(code: string) {
   await screen.findByText('Confirm email')
   fireEvent.change(screen.getByLabelText(/Enter the code we emailed/), { target: { value: code } })
@@ -89,7 +83,6 @@ beforeEach(() => {
   vi.mocked(registerPasskey).mockReset()
   vi.mocked(sendEmailCode).mockReset().mockResolvedValue(undefined)
   vi.mocked(verifyEmailCode).mockReset().mockResolvedValue(undefined)
-  vi.mocked(createAccount).mockReset().mockResolvedValue(bob)
   vi.mocked(claimAccount).mockReset().mockResolvedValue(bob)
   vi.mocked(endPendingSession).mockReset().mockResolvedValue(undefined)
 })
@@ -168,7 +161,6 @@ describe('Login', () => {
   it("asks an account without a passkey to confirm its email first", async () => {
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({
       status: 'no_credentials',
-      user: { id: 'u1', username: 'bob' },
     })
     renderLogin()
     await enterEmail('bob@example.com')
@@ -182,7 +174,6 @@ describe('Login', () => {
     vi.mocked(useAuth).mockReturnValue(authValue({ signIn }))
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({
       status: 'no_credentials',
-      user: { id: 'u1', username: 'bob' },
     })
     vi.mocked(fetchRegistrationOptions).mockResolvedValue(fakeRegOptions)
     vi.mocked(registerPasskey).mockResolvedValue(bob)
@@ -199,7 +190,7 @@ describe('Login', () => {
   })
 
   it('rejects an email code that is not all digits of the right length', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     renderLogin()
     await enterEmail('bob@example.com')
     await enterEmailCode('12')
@@ -208,7 +199,7 @@ describe('Login', () => {
   })
 
   it('shows the error when the email code is wrong', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     vi.mocked(verifyEmailCode).mockRejectedValue(new Error('That code didn’t work.'))
     renderLogin()
     await enterEmail('bob@example.com')
@@ -217,12 +208,13 @@ describe('Login', () => {
     expect(claimAccount).not.toHaveBeenCalled()
   })
 
-  it('advances to the username step for a new email', async () => {
+  it('sends a new email to the app, where accounts are made, without emailing a code', async () => {
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
     renderLogin()
     await enterEmail('new@example.com')
-    await waitFor(() => expect(screen.getByPlaceholderText('username')).toBeInTheDocument())
-    expect(screen.queryByPlaceholderText('invite code')).not.toBeInTheDocument()
+    expect(await screen.findByText('Get TV Box on the App Store')).toHaveAttribute('href', APP_STORE_URL)
+    expect(screen.getByText('new@example.com')).toBeInTheDocument()
+    expect(sendEmailCode).not.toHaveBeenCalled()
   })
 
   it('shows an error when the authentication-options lookup fails', async () => {
@@ -232,49 +224,16 @@ describe('Login', () => {
     await waitFor(() => expect(screen.getByText('network down')).toBeInTheDocument())
   })
 
-  it('rejects an invalid username without sending a code', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
-    renderLogin()
-    await enterEmail('new@example.com')
-    await chooseUsername('a')
-    expect(screen.getByText(/Username must be/)).toBeInTheDocument()
-    expect(sendEmailCode).not.toHaveBeenCalled()
-  })
-
-  it('creates the account after the email is confirmed and moves to passkey setup', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
-    vi.mocked(fetchRegistrationOptions).mockResolvedValue(fakeRegOptions)
-    renderLogin()
-    await enterEmail('new@example.com')
-    await chooseUsername('newbob')
-    await enterEmailCode('123456')
-    await screen.findByText('Set up passkey')
-    expect(sendEmailCode).toHaveBeenCalledWith('new@example.com')
-    expect(createAccount).toHaveBeenCalledWith('newbob')
-    expect(fetchRegistrationOptions).toHaveBeenCalledWith(bob.id)
-  })
-
-  it('shows an account creation error, such as a taken username', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
-    vi.mocked(createAccount).mockRejectedValue(new Error('That username is taken. Try another.'))
-    renderLogin()
-    await enterEmail('new@example.com')
-    await chooseUsername('newbob')
-    await enterEmailCode('123456')
-    await waitFor(() => expect(screen.getByText('That username is taken. Try another.')).toBeInTheDocument())
-  })
-
   it('shows an error when the code cannot be sent', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     vi.mocked(sendEmailCode).mockRejectedValue(new Error('We couldn’t send a code to that email.'))
     renderLogin()
-    await enterEmail('new@example.com')
-    await chooseUsername('newbob')
+    await enterEmail('bob@example.com')
     await waitFor(() => expect(screen.getByText('We couldn’t send a code to that email.')).toBeInTheDocument())
   })
 
   it('lets a cancelled passkey setup be retried', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     vi.mocked(fetchRegistrationOptions).mockResolvedValue(fakeRegOptions)
     vi.mocked(registerPasskey).mockRejectedValue(new PasskeyCancelledError())
     renderLogin()
@@ -287,7 +246,7 @@ describe('Login', () => {
   })
 
   it('ends the half-finished session when going back from the code step', async () => {
-    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials', user: { id: 'u1', username: 'bob' } })
+    vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_credentials' })
     renderLogin()
     await enterEmail('bob@example.com')
     await screen.findByText('Confirm email')
@@ -296,11 +255,11 @@ describe('Login', () => {
     expect(endPendingSession).toHaveBeenCalled()
   })
 
-  it('goes back to the email step from the username step', async () => {
+  it('goes back to the email step when no account uses the email', async () => {
     vi.mocked(fetchAuthenticationOptions).mockResolvedValue({ status: 'no_user' })
     renderLogin()
     await enterEmail('new@example.com')
-    await screen.findByPlaceholderText('username')
+    await screen.findByText('Get TV Box on the App Store')
     fireEvent.click(screen.getByText(/Use a different email/))
     expect(screen.getByLabelText('Email address')).toBeInTheDocument()
   })

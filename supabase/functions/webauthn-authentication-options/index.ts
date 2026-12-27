@@ -1,7 +1,16 @@
 // Supabase Edge Function: issues a WebAuthn passkey sign-in challenge for an email. See ../webauthn-registration-options/README.md for the shared design notes.
 
 import { generateAuthenticationOptions } from 'npm:@simplewebauthn/server@14'
-import { CORS_HEADERS, jsonResponse, resolveRelyingParty, serviceClient, storeChallenge } from '../_shared/webauthn.ts'
+import {
+  accountIdForEmail,
+  CORS_HEADERS,
+  jsonResponse,
+  mayLookUpEmails,
+  resolveRelyingParty,
+  serviceClient,
+  storeChallenge,
+  TOO_MANY_TRIES,
+} from '../_shared/webauthn.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS })
@@ -23,36 +32,30 @@ Deno.serve(async (req) => {
 
   const supabase = serviceClient()
 
-  const { data: user, error: userError } = await supabase
-    .from('users')
-    .select('id, username')
-    .eq('email', email.toLowerCase().trim())
-    .maybeSingle()
-  if (userError) {
-    console.error('User lookup failed', userError)
+  if (!(await mayLookUpEmails(supabase, req))) return jsonResponse({ error: TOO_MANY_TRIES }, 429)
+
+  let accountId: string | null
+  try {
+    accountId = await accountIdForEmail(supabase, email)
+  } catch (err) {
+    console.error('User lookup failed', err)
     return jsonResponse({ error: 'Failed to look up account' }, 500)
   }
-  if (!user) {
+  if (!accountId) {
     return jsonResponse({ error: 'No account found for that email.', reason: 'no_user' }, 404)
   }
 
   const { data: credentials, error: credError } = await supabase
     .from('webauthn_credentials')
     .select('credential_id, transports')
-    .eq('user_id', user.id)
+    .eq('user_id', accountId)
   if (credError) {
     console.error('Credential lookup failed', credError)
     return jsonResponse({ error: 'Failed to look up passkeys' }, 500)
   }
   if (!credentials || credentials.length === 0) {
-    return jsonResponse(
-      {
-        error: "This account hasn't set up a passkey yet.",
-        reason: 'no_credentials',
-        user: { id: user.id, username: user.username },
-      },
-      404,
-    )
+    // Older copies of the page look for a user here, so it stays, without saying whose account it is.
+    return jsonResponse({ error: "This account hasn't set up a passkey yet.", reason: 'no_credentials', user: {} }, 404)
   }
 
   const options = await generateAuthenticationOptions({
@@ -64,7 +67,7 @@ Deno.serve(async (req) => {
     })),
   })
 
-  await storeChallenge(supabase, user.id, 'authentication', options.challenge)
+  await storeChallenge(supabase, accountId, 'authentication', options.challenge)
 
   return jsonResponse({ options }, 200)
 })

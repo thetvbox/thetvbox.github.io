@@ -4,7 +4,7 @@ import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 
 export interface SessionAccount {
   id: string
-  email: string
+  email: string | null
   auth_user_id?: string | null
 }
 
@@ -43,6 +43,7 @@ async function linkedLoginEmail(deps: SessionDeps, account: SessionAccount): Pro
 export async function startSession(deps: SessionDeps, account: SessionAccount): Promise<SessionResult> {
   let email = await linkedLoginEmail(deps, account)
   if (!email) {
+    if (!account.email) return { error: SESSION_FAILED, status: 500 }
     const created = await deps.createLogin(account.email)
     if (created === 'failed') return { error: SESSION_FAILED, status: 500 }
     email = account.email

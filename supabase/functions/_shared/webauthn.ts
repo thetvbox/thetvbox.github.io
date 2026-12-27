@@ -4,13 +4,14 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
 const ALLOWED_ORIGINS = ['https://thetvbox.github.io', 'http://localhost:5173']
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000
+const EMAIL_LOOKUPS_PER_DAY = 40
 
 export function jsonResponse(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -31,8 +32,41 @@ export function serviceClient() {
   return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 }
 
+/** The caller's address, which Cloudflare sets and a caller can't forge. */
+function callerAddress(req: Request): string {
+  return req.headers.get('cf-connecting-ip')?.trim() || 'unknown'
+}
+
+/** Counts one more try of something today, and whether it's still within the limit; a count that can't be kept refuses. */
+export async function mayTry(supabase: ReturnType<typeof serviceClient>, kind: string, key: string, limit: number): Promise<boolean> {
+  const { data, error } = await supabase.rpc('spend_attempt', { p_kind: kind, p_key: key, p_limit: limit })
+  if (error) console.error('Counting an attempt failed', error)
+  return data === true
+}
+
+/** Whether this address may still ask about accounts by email today, so nobody can check a long list of them. */
+export function mayLookUpEmails(supabase: ReturnType<typeof serviceClient>, req: Request): Promise<boolean> {
+  return mayTry(supabase, 'web-passkey-lookup', callerAddress(req), EMAIL_LOOKUPS_PER_DAY)
+}
+
+export const TOO_MANY_TRIES = 'Too many tries today. Try again tomorrow.'
+
+/** The id of the account an email belongs to, or null; emails are kept where only the server can read them. */
+export async function accountIdForEmail(supabase: ReturnType<typeof serviceClient>, email: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('account_for_email', { p_email: email })
+  if (error) throw error
+  return typeof data === 'string' ? data : null
+}
+
+/** The email an account was made with, or null when it has none. */
+export async function emailForAccount(supabase: ReturnType<typeof serviceClient>, userId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('email_for_account', { p_user_id: userId })
+  if (error) throw error
+  return typeof data === 'string' ? data : null
+}
+
 /** The account of the signed-in person making the request, or null for the anon key or a login without an account. */
-async function callerAccountId(req: Request): Promise<string | null> {
+export async function callerAccountId(req: Request): Promise<string | null> {
   const authorization = req.headers.get('authorization')
   if (!authorization) return null
   const asCaller = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
@@ -66,14 +100,14 @@ export const PASSKEY_ALREADY_SET = 'This account already has a passkey. Sign in 
 
 export type ChallengeType = 'registration' | 'authentication'
 
-/** Stores a fresh, short-lived challenge for a user, replacing any earlier one of the same type. */
+/** Stores a fresh, short-lived challenge for a user. Others still pending are left, so nobody else's try can cancel a sign-in. */
 export async function storeChallenge(
   supabase: ReturnType<typeof serviceClient>,
   userId: string,
   type: ChallengeType,
   challenge: string,
 ): Promise<void> {
-  await supabase.from('webauthn_challenges').delete().eq('user_id', userId).eq('type', type)
+  await supabase.from('webauthn_challenges').delete().eq('user_id', userId).lt('expires_at', new Date().toISOString())
   await supabase.from('webauthn_challenges').insert({
     user_id: userId,
     type,
@@ -82,22 +116,36 @@ export async function storeChallenge(
   })
 }
 
-/** Takes (single-use) the newest pending challenge for a user in one statement, or null if there is none or it expired. */
+/** The challenge a passkey response says it answers, or null when the response can't be read. */
+export function answeredChallenge(response: unknown): string | null {
+  const encoded = (response as { response?: { clientDataJSON?: unknown } } | null)?.response?.clientDataJSON
+  if (typeof encoded !== 'string') return null
+  try {
+    const { challenge } = JSON.parse(new TextDecoder().decode(base64UrlToBytes(encoded)))
+    return typeof challenge === 'string' ? challenge : null
+  } catch {
+    return null
+  }
+}
+
+/** Takes (single-use) the pending challenge a response answers, or null if it was never given to this user or has expired. */
 export async function consumeChallenge(
   supabase: ReturnType<typeof serviceClient>,
   userId: string,
   type: ChallengeType,
+  response: unknown,
 ): Promise<string | null> {
+  const answered = answeredChallenge(response)
+  if (!answered) return null
   const { data } = await supabase
     .from('webauthn_challenges')
     .delete()
     .eq('user_id', userId)
     .eq('type', type)
-    .select('challenge, expires_at, created_at')
-  const newest = (data ?? [])
-    .filter((row: { expires_at: string }) => new Date(row.expires_at).getTime() >= Date.now())
-    .sort((x: { created_at: string }, y: { created_at: string }) => y.created_at.localeCompare(x.created_at))[0]
-  return newest ? newest.challenge : null
+    .eq('challenge', answered)
+    .gte('expires_at', new Date().toISOString())
+    .select('challenge')
+  return data?.length ? answered : null
 }
 
 /** Base64url-encodes raw bytes (no padding), for storing a credential's public key as text. */

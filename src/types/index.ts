@@ -103,7 +103,8 @@ export interface StreamingOverride {
 
 export interface AppUser {
   id: string
-  email: string
+  /** Only ever the signed-in member's own. */
+  email?: string
   username: string
   created_at: string
 }
