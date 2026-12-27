@@ -25,6 +25,12 @@ Deno.test('an account with no login gets one created, linked, and signed in', as
   assertEquals(calls, ['create ada@example.com', 'session ada@example.com', 'link auth-1 acct-1', 'legacy acct-1 auth-1'])
 })
 
+Deno.test('an account with neither a login nor an email of its own is not given a new login', async () => {
+  const { deps, calls } = fakeDeps()
+  assertEquals(await startSession(deps, { ...account, email: null }), { error: SESSION_FAILED, status: 500 })
+  assertEquals(calls, [])
+})
+
 Deno.test('an account with a linked login signs in through that login without creating another', async () => {
   const { deps, calls } = fakeDeps({
     linkedAuthUserIds: () => Promise.resolve(['auth-9']),

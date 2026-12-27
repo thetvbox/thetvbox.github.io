@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import { fetchPaginated } from './pagination'
-import { GROUP_ACTIVITY_FETCH_LIMIT, TABLE_FOLLOWS, TABLE_USERS } from './constants'
+import { GROUP_ACTIVITY_FETCH_LIMIT, MEMBER_COLUMNS, TABLE_FOLLOWS, TABLE_USERS } from './constants'
 import type { AppUser, Follow } from '../types'
 
 /** Fetches every id the current user follows. */
@@ -63,7 +63,7 @@ export async function unfollowUser(followerId: string, followedId: string): Prom
 /** Resolves user ids to AppUser rows in the same order as the input. */
 async function resolveUsersInOrder(ids: string[]): Promise<AppUser[]> {
   if (ids.length === 0) return []
-  const { data, error } = await supabase.from(TABLE_USERS).select('*').in('id', ids)
+  const { data, error } = await supabase.from(TABLE_USERS).select(MEMBER_COLUMNS).in('id', ids)
   if (error) throw error
   const byId = new Map((data ?? []).map((u) => [(u as AppUser).id, u as AppUser]))
   return ids.map((id) => byId.get(id)).filter((u): u is AppUser => Boolean(u))

@@ -38,8 +38,9 @@ That's live immediately — no redeploy needed for a secret change.
 4. Name the function **exactly** `report-bug` (the app calls it by this
    name, via `supabase.functions.invoke('report-bug', ...)` — a typo here
    means the app can't find it).
-5. Delete whatever code is in the editor, and paste in the full contents of
-   this repo's `supabase/functions/report-bug/index.ts`.
+5. Delete whatever code is in the editor, and add this repo's
+   `supabase/functions/report-bug/index.ts` and `message.ts`, with
+   `../_shared/webauthn.ts` beside them.
 6. Click **"Deploy function"** at the bottom. Takes 10–30 seconds.
 
 You should see a success message, and the function will be live at
@@ -57,7 +58,8 @@ updates"**.
 
 No other config needed — the app calls this via
 `supabase.functions.invoke('report-bug', ...)`, which already sends the
-publishable/anon key the app already uses everywhere else, so there's no
+signed-in member's session; anyone signed out is refused, and each member can
+file ten reports a day, so there's no
 separate auth setup. If `GITHUB_TOKEN` isn't set yet, the function returns a
 clear "not configured" error instead of a confusing failure, so the in-app
 form can tell you what's missing.

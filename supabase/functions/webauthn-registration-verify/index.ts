@@ -5,6 +5,7 @@ import {
   bytesToBase64Url,
   consumeChallenge,
   CORS_HEADERS,
+  emailForAccount,
   hasPasskey,
   isAccountOwner,
   PASSKEY_ALREADY_SET,
@@ -49,7 +50,7 @@ Deno.serve(async (req) => {
   if (existing === null) return jsonResponse({ error: 'Failed to check existing passkeys' }, 500)
   if (existing) return jsonResponse({ error: PASSKEY_ALREADY_SET }, 403)
 
-  const challenge = await consumeChallenge(supabase, userId, 'registration')
+  const challenge = await consumeChallenge(supabase, userId, 'registration', response)
   if (!challenge) {
     return jsonResponse({ error: 'Registration session expired. Try again.' }, 400)
   }
@@ -91,7 +92,8 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: 'Failed to save the passkey. Try again.' }, 500)
   }
 
-  const session = await startSession(supabaseSessionDeps(supabase), user)
+  const account = { ...user, email: await emailForAccount(supabase, user.id) }
+  const session = await startSession(supabaseSessionDeps(supabase), account)
   if ('error' in session) return jsonResponse({ error: session.error }, session.status)
-  return jsonResponse({ user, session: session.tokens }, 200)
+  return jsonResponse({ user: account, session: session.tokens }, 200)
 })

@@ -1,7 +1,17 @@
 // Supabase Edge Function: verifies a WebAuthn passkey sign-in response. See ../webauthn-registration-options/README.md for the shared design notes.
 
 import { verifyAuthenticationResponse } from 'npm:@simplewebauthn/server@14'
-import { base64UrlToBytes, consumeChallenge, CORS_HEADERS, jsonResponse, resolveRelyingParty, serviceClient } from '../_shared/webauthn.ts'
+import {
+  accountIdForEmail,
+  base64UrlToBytes,
+  consumeChallenge,
+  CORS_HEADERS,
+  jsonResponse,
+  mayLookUpEmails,
+  resolveRelyingParty,
+  serviceClient,
+  TOO_MANY_TRIES,
+} from '../_shared/webauthn.ts'
 import { startSession, supabaseSessionDeps } from '../_shared/session.ts'
 
 Deno.serve(async (req) => {
@@ -26,18 +36,21 @@ Deno.serve(async (req) => {
 
   const supabase = serviceClient()
 
-  const { data: user, error: userError } = await supabase
-    .from('users')
-    .select('*')
-    .eq('email', email.toLowerCase().trim())
-    .maybeSingle()
-  if (userError) {
-    console.error('User lookup failed', userError)
+  if (!(await mayLookUpEmails(supabase, req))) return jsonResponse({ error: TOO_MANY_TRIES }, 429)
+
+  let user
+  try {
+    const accountId = await accountIdForEmail(supabase, email)
+    if (!accountId) return jsonResponse({ error: 'No account found for that email.' }, 404)
+    const { data, error } = await supabase.from('users').select('*').eq('id', accountId).single()
+    if (error) throw error
+    user = { ...data, email: email.toLowerCase().trim() }
+  } catch (err) {
+    console.error('User lookup failed', err)
     return jsonResponse({ error: 'Failed to look up account' }, 500)
   }
-  if (!user) return jsonResponse({ error: 'No account found for that email.' }, 404)
 
-  const challenge = await consumeChallenge(supabase, user.id, 'authentication')
+  const challenge = await consumeChallenge(supabase, user.id, 'authentication', response)
   if (!challenge) {
     return jsonResponse({ error: 'Sign-in session expired. Try again.' }, 400)
   }

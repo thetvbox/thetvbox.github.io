@@ -10,7 +10,7 @@ vi.mock('./supabase', () => ({
 }))
 
 import { supabase } from './supabase'
-import { claimAccount, createAccount, endPendingSession, sendEmailCode, verifyEmailCode } from './accountSetup'
+import { claimAccount, endPendingSession, sendEmailCode, verifyEmailCode } from './accountSetup'
 
 const login = { id: 'auth-1', email: 'Bob@Example.com' }
 
@@ -53,44 +53,21 @@ describe('verifyEmailCode', () => {
   })
 })
 
-describe('createAccount', () => {
-  it('creates the account for the confirmed login without reading it back', async () => {
-    const builder = mockFrom({ data: null, error: null })
-
-    const account = await createAccount(' bob ')
-
-    expect(supabase.rpc).not.toHaveBeenCalled()
-    expect(account).toMatchObject({ email: 'bob@example.com', username: 'bob' })
-    expect(builder.insert).toHaveBeenCalledWith({ id: account.id, email: 'bob@example.com', username: 'bob', auth_user_id: 'auth-1' })
-    expect(builder.select).not.toHaveBeenCalled()
-  })
-
-  it('refuses without a confirmed login', async () => {
-    vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: null }, error: null } as never)
-    await expect(createAccount('bob')).rejects.toThrow('Confirm your email again')
-    expect(supabase.from).not.toHaveBeenCalled()
-  })
-
-  it('explains a taken username or email', async () => {
-    mockFrom({ error: { code: '23505', message: 'duplicate key value violates unique constraint "users_username_key"' } })
-    await expect(createAccount('bob')).rejects.toThrow('That username is taken. Try another.')
-    mockFrom({ error: { code: '23505', message: 'duplicate key value violates unique constraint "users_email_lower_key"' } })
-    await expect(createAccount('bob')).rejects.toThrow('An account with that email already exists.')
-  })
-
-  it('passes on any other insert error', async () => {
-    mockFrom({ error: { code: '42501', message: 'new row violates row-level security policy' } })
-    await expect(createAccount('bob')).rejects.toThrow('new row violates row-level security policy')
-  })
-})
-
 describe('claimAccount', () => {
   it('links the login to the account with the same email and returns it', async () => {
     vi.mocked(supabase.rpc).mockResolvedValue({ data: 'u1', error: null } as never)
-    const builder = mockFrom({ data: { id: 'u1', email: 'bob@example.com', username: 'bob', created_at: 'x' }, error: null })
-    expect(await claimAccount()).toMatchObject({ id: 'u1', username: 'bob' })
+    const builder = mockFrom({ data: { id: 'u1', username: 'bob', created_at: 'x' }, error: null })
+    expect(await claimAccount()).toEqual({ id: 'u1', username: 'bob', created_at: 'x', email: login.email })
+    expect(builder.select).toHaveBeenCalledWith('id, username, created_at')
     expect(supabase.rpc).toHaveBeenCalledWith('claim_account_by_email')
     expect(builder.eq).toHaveBeenCalledWith('id', 'u1')
+  })
+
+  it('claims an account even when the login\'s email cannot be read', async () => {
+    vi.mocked(supabase.rpc).mockResolvedValue({ data: 'u1', error: null } as never)
+    vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: null }, error: null } as never)
+    mockFrom({ data: { id: 'u1', username: 'bob', created_at: 'x' }, error: null })
+    expect((await claimAccount()).email).toBe('')
   })
 
   it('reports an email that matches no account', async () => {
