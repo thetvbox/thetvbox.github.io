@@ -48,6 +48,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # Keeps .well-known, which iPhones read before the app may use this site's passkeys.
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -59,3 +61,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Check that the app's passkey file is live
+        run: >
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors
+          "${{ steps.deployment.outputs.page_url }}.well-known/apple-app-site-association" | grep --fixed-strings com.thetvbox.ios
