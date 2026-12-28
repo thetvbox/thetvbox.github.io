@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
@@ -20,10 +20,11 @@ import PrimaryButton from '../components/PrimaryButton'
 import { useDesktopAutoFocus } from '../hooks/useDesktopAutoFocus'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { CARD_ENTRANCE_MOTION, STEP_SWAP_MOTION } from '../lib/motion'
-import { APP_STORE_URL, EMAIL_CODE_PATTERN, EMAIL_PATTERN } from '../lib/constants'
+import { APP_STORE_URL, EMAIL_CODE_PATTERN, EMAIL_PATTERN, TV_TIME_PAGE } from '../lib/constants'
 import { claimAccount, endPendingSession, sendEmailCode, verifyEmailCode } from '../lib/accountSetup'
 import { ROUTES } from '../lib/routes'
 import { errorMessage } from '../lib/format'
+import AppStoreButton from '../components/AppStoreButton'
 import AuthBrandHeader from '../components/AuthBrandHeader'
 import ErrorText from '../components/ErrorText'
 
@@ -37,8 +38,15 @@ type Step =
 const TEXT_INPUT_CLASSES =
   'w-full rounded-lg border border-hairline-strong bg-base-900 px-3.5 py-2.5 text-base text-base-100 placeholder:text-base-500 focus:border-accent-500/60 sm:text-sm'
 
+/** The page someone was on their way to when they were asked to sign in. */
+function destination(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from
+  return typeof from === 'string' ? from : ROUTES.home
+}
+
 export default function Login() {
   const { user, signIn } = useAuth()
+  const { state } = useLocation()
   const [step, setStep] = useState<Step>({ kind: 'email' })
   const [email, setEmail] = useState('')
   const [emailCode, setEmailCode] = useState('')
@@ -49,7 +57,7 @@ export default function Login() {
   const codeInputRef = useDesktopAutoFocus(step.kind === 'code')
   useDocumentTitle('Sign in')
 
-  if (user) return <Navigate to={ROUTES.home} replace />
+  if (user) return <Navigate to={destination(state)} replace />
 
   function goToEmailStep() {
     void endPendingSession()
@@ -199,6 +207,12 @@ export default function Login() {
                   </a>{' '}
                   first, then sign in here.
                 </p>
+                <p className="text-center text-xs text-base-500">
+                  Moving from TV Time?{' '}
+                  <a href={TV_TIME_PAGE} className="text-accent-400 hover:underline">
+                    Bring your history
+                  </a>
+                </p>
               </motion.form>
             ) : step.kind === 'no-account' ? (
               <motion.div key="no-account" {...STEP_SWAP_MOTION} className="space-y-4">
@@ -206,12 +220,7 @@ export default function Login() {
                   No account uses <span className="font-medium text-base-100">{step.email}</span>. New accounts are
                   made in the TV Box app for iPhone and iPad, and then work here too.
                 </p>
-                <a
-                  href={APP_STORE_URL}
-                  className="block min-h-11 w-full rounded-lg bg-accent-500 py-3 text-center text-sm font-semibold text-white shadow-sm shadow-accent-500/30 hover:bg-accent-600"
-                >
-                  Get TV Box on the App Store
-                </a>
+                <AppStoreButton />
                 <button
                   type="button"
                   onClick={goToEmailStep}

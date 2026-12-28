@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <!-- The picture a shared link shows. Written out to public/ by design/generate-icons.js. -->
+  <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15151b"/><stop offset="1" stop-color="#060608"/></linearGradient>
+  <rect width="1200" height="630" fill="url(#page)"/>
+  <g transform="translate(80 96) scale(0.109375)">
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a3a3d"/><stop offset="1" stop-color="#101012"/></linearGradient>
+    <linearGradient id="play" x1="372" y1="296" x2="744" y2="728" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2f2f7"/><stop offset="1" stop-color="#c7c7cc"/></linearGradient>
+    <rect width="1024" height="1024" rx="228" fill="url(#bg)"/><rect x="8" y="8" width="1008" height="1008" rx="220" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="16"/>
+    <rect x="164" y="254" width="696" height="516" rx="132" fill="#fff" fill-opacity=".1"/>
+    <path d="M456.1 344.8L660.6 463.6A56 56 0 0 1 660.6 560.4L456.1 679.2A56 56 0 0 1 372.0 630.7L372.0 393.3A56 56 0 0 1 456.1 344.8Z" fill="url(#play)"/>
+  </g>
+  <text x="80" y="318" font-family="Inter Display, Inter" font-size="62" font-weight="700" letter-spacing="-1.2" fill="#fff">Let’s keep up</text><text x="80" y="388" font-family="Inter Display, Inter" font-size="62" font-weight="700" letter-spacing="-1.2" fill="#fff">with shows</text><text x="80" y="458" font-family="Inter Display, Inter" font-size="62" font-weight="700" letter-spacing="-1.2" fill="#fff">together</text>
+  <text x="80" y="534" font-family="Inter" font-size="28" font-weight="500" fill="#b4b4be">Follow me on TV Box.</text>
+  <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3568c9"/><stop offset="1" stop-color="#071335"/></linearGradient>
+  <rect x="690" y="120" width="220" height="390" rx="30" fill="url(#a)"/>
+  <rect x="690.5" y="120.5" width="219" height="389" rx="29.5" fill="none" stroke="#fff" stroke-opacity=".14"/>
+  <text x="712" y="422" font-family="Inter" font-size="17" font-weight="700" letter-spacing="1" fill="#fff" fill-opacity=".85">WATCHING NOW</text>
+  <text x="712" y="458" font-family="Inter" font-size="25" font-weight="600" fill="#fff">S2, E5</text><rect x="712.0" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="734.6" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="757.2" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="779.9" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="802.5" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/><rect x="825.1" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/><rect x="847.8" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/><rect x="870.4" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/>
+  <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4fd0"/><stop offset="1" stop-color="#1a0b3d"/></linearGradient>
+  <rect x="930" y="120" width="220" height="390" rx="30" fill="url(#b)"/>
+  <rect x="930.5" y="120.5" width="219" height="389" rx="29.5" fill="none" stroke="#fff" stroke-opacity=".14"/>
+  <text x="952" y="422" font-family="Inter" font-size="17" font-weight="700" letter-spacing="1" fill="#fff" fill-opacity=".85">JUST FINISHED</text>
+  <text x="952" y="458" font-family="Inter" font-size="25" font-weight="600" fill="#fff">S1, E8</text><rect x="952.0" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="974.6" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="997.2" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="1019.9" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="1042.5" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="1065.1" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="1087.8" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/><rect x="1110.4" y="480" width="17.6" height="7" rx="3.5" fill="#fff" fill-opacity="1"/>
+  <circle cx="800" cy="255" r="71" fill="#0d0d12"/><circle cx="800" cy="255" r="64" fill="#e0785f"/>
+  <text x="800" y="276.76" text-anchor="middle" font-family="Inter Display, Inter" font-size="60.8" font-weight="700" fill="#fff">A</text>
+  <circle cx="1040" cy="255" r="71" fill="#0d0d12"/><circle cx="1040" cy="255" r="64" fill="#2f9f8c"/>
+  <text x="1040" y="276.76" text-anchor="middle" font-family="Inter Display, Inter" font-size="60.8" font-weight="700" fill="#fff">L</text>
+</svg>

@@ -18,6 +18,7 @@ import { offscreenSkipStyle } from '../lib/layout'
 import { PROFILE_LISTS_TAB_QUERY } from '../lib/constants'
 import { errorMessage, pluralSuffix } from '../lib/format'
 import { profileRoute, showRoute } from '../lib/routes'
+import { sharedListLink } from '../lib/sharedLinks'
 import type { MemberProfile, ShowList, ShowListItem } from '../types'
 
 export default function ListDetail() {
@@ -145,6 +146,7 @@ export default function ListDetail() {
                 <ShareButton
                   title={list.name}
                   text={`${list.name} on TV Box`}
+                  url={sharedListLink(username ?? '', list.id)}
                   onResult={(result) => {
                     if (result === 'copied') showInfo('Link copied to clipboard')
                     if (result === 'failed') showError('Failed to share this list.')

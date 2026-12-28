@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { registerServiceWorker } from './lib/registerServiceWorker'
+import { tidiedAddress } from './lib/sharedLinks'
+
+const address = tidiedAddress(window.location)
+if (address) window.history.replaceState(window.history.state, '', address)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -21,6 +21,16 @@
             "/": "/",
             "#": "/show/*",
             "comment": "A show"
+          },
+          {
+            "/": "/u/",
+            "#": "/u/*",
+            "comment": "Someone's profile, by the link with a preview"
+          },
+          {
+            "/": "/show/*",
+            "#": "/show/*",
+            "comment": "A show, by the link with a preview"
           }
         ]
       }

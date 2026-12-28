@@ -20,6 +20,11 @@ const jobs = [
   [light, 'public/icon-512-light.png', 512],
 ]
 
+/** The pictures shared links show, at the size every app that previews links takes. */
+const cards = ['share-card', 'share-card-friends']
+const CARD_WIDTH = 1200
+const CARD_HEIGHT = 630
+
 /** Rasterizes design/app-icon-{dark,light}.svg into every public/ PNG the favicon/manifest/apple-touch-icons need -- run after editing either source SVG instead of hand-editing a PNG. */
 async function generate() {
   for (const [src, out, size] of jobs) {
@@ -28,6 +33,10 @@ async function generate() {
       .png()
       .toFile(join(root, out))
     console.log(`wrote ${out} (${size}x${size})`)
+  }
+  for (const card of cards) {
+    await sharp(join(here, `${card}.svg`)).resize(CARD_WIDTH, CARD_HEIGHT).png({ palette: true }).toFile(join(root, `public/${card}.png`))
+    console.log(`wrote public/${card}.png (${CARD_WIDTH}x${CARD_HEIGHT})`)
   }
 }
 

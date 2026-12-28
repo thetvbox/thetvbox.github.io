@@ -18,7 +18,7 @@ function canUseWebShare(nav: Navigator, data: ShareData): boolean {
 }
 
 /** Copies text to the clipboard, resolving false rather than throwing on failure. */
-async function copyToClipboard(text: string): Promise<boolean> {
+export async function copyToClipboard(text: string): Promise<boolean> {
   if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return false
   try {
     await navigator.clipboard.writeText(text)

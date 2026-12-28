@@ -12,6 +12,7 @@ import ShareButton from '../components/ShareButton'
 import Toast from '../components/Toast'
 import { useToast } from '../hooks/useToast'
 import { ROUTES, compareRoute } from '../lib/routes'
+import { sharedProfileLink } from '../lib/sharedLinks'
 import { useGoBack } from '../hooks/useGoBack'
 import BackButton from '../components/BackButton'
 import { errorMessage } from '../lib/format'
@@ -97,6 +98,7 @@ export default function PublicProfile() {
           {profile && (
             <ShareButton
               title={`@${profile.username} on TV Box`}
+              url={sharedProfileLink(profile.username)}
               onResult={(result) => {
                 if (result === 'copied') showInfo('Link copied to clipboard')
                 if (result === 'failed') showToastError('Failed to share this profile.')

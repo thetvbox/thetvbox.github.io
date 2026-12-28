@@ -68,6 +68,20 @@
     />
     <meta name="theme-color" content="#08080c" />
     <meta name="description" content="TV Box — track and rate TV shows, episode by episode." />
+    <!-- The banner Safari shows on iPhone, which opens this page's show or person in the app. -->
+    <meta name="apple-itunes-app" content="app-id=6838069543" />
+    <script>
+      // A person's link has its name after the #, so the banner is told the whole address as the page opens.
+      (function () {
+        var banner = document.querySelector('meta[name="apple-itunes-app"]')
+        if (banner && location.hash && banner.content.indexOf('app-argument') < 0) {
+          banner.content += ', app-argument=' + location.href
+        }
+      })()
+    </script>
+    <!-- preview -->
+    <!-- Filled in by scripts/write-pages.js -->
+    <!-- /preview -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

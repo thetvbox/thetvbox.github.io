@@ -21,6 +21,8 @@ export const FILTER_DEBOUNCE_MS = 350
 export const PEOPLE_SEARCH_MIN_LENGTH = 2
 
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6838069543'
+/** A plain page of its own, so search engines can read it. */
+export const TV_TIME_PAGE = '/tv-time/'
 export const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
 /** The one-time sign-in code Supabase emails: six to ten digits, depending on the project setting. */
 export const EMAIL_CODE_PATTERN = /^\d{6,10}$/
