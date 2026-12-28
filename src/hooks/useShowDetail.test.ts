@@ -31,8 +31,8 @@ vi.mock('../lib/watched', async () => ({
 }))
 vi.mock('../lib/streamingOverrides', () => ({
   fetchStreamingOverride: vi.fn(() => Promise.resolve(null)),
-  setStreamingOverride: vi.fn(),
-  clearStreamingOverride: vi.fn(),
+  setStreamingChoice: vi.fn(),
+  clearStreamingChoice: vi.fn(),
 }))
 vi.mock('../lib/streamingProvider', () => ({
   pickBestFreeProvider: vi.fn(() => null),
@@ -89,7 +89,7 @@ import { addToWatchlist } from '../lib/watchlist'
 import { dismissShow } from '../lib/showDismissed'
 import { dropShow } from '../lib/showDropped'
 import { deleteRewatch, logRewatch, restoreRewatch } from '../lib/rewatches'
-import { setStreamingOverride, clearStreamingOverride } from '../lib/streamingOverrides'
+import { setStreamingChoice, clearStreamingChoice } from '../lib/streamingOverrides'
 import { getExternalRatings } from '../lib/omdb'
 
 function makeShow(overrides: Partial<TmdbShowDetail> = {}): TmdbShowDetail {
@@ -683,16 +683,14 @@ describe('useShowDetail', () => {
   })
 
   it('picks and clears a manual streaming-provider override', async () => {
-    vi.mocked(setStreamingOverride).mockResolvedValue({
-      id: 'o1',
+    vi.mocked(setStreamingChoice).mockResolvedValue({
       show_id: 1,
       provider_id: 9,
       provider_name: 'Manual Pick',
       provider_logo_path: null,
-      updated_by: 'u1',
-      updated_at: '2026-01-01T00:00:00Z',
+      is_mine: true,
     })
-    vi.mocked(clearStreamingOverride).mockResolvedValue(undefined)
+    vi.mocked(clearStreamingChoice).mockResolvedValue(undefined)
 
     const { result } = renderHook(() => useShowDetail(1, user))
     await waitFor(() => expect(result.current.loadingShow).toBe(false))

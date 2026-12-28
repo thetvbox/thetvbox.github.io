@@ -1,63 +1,62 @@
 import { supabase } from './supabase'
-import { TABLE_SHOW_STREAMING_OVERRIDES } from './constants'
+import { TABLE_SHOW_STREAMING_OVERRIDES, TABLE_STREAMING_CHOICES } from './constants'
 import type { StreamingOverride } from '../types'
 
-/** The group's manually-corrected "where to watch" answer for a show, if anyone has set one. */
-export async function fetchStreamingOverride(showId: number): Promise<StreamingOverride | null> {
-  const { data, error } = await supabase
-    .from(TABLE_SHOW_STREAMING_OVERRIDES)
-    .select('*')
-    .eq('show_id', showId)
-    .maybeSingle()
+const COLUMNS = 'show_id, provider_id, provider_name, provider_logo_path'
 
-  if (error) throw error
-  return (data as StreamingOverride) ?? null
+/** Where I said a show streams, or what a moderator set for everyone. */
+export async function fetchStreamingOverride(showId: number): Promise<StreamingOverride | null> {
+  return (await fetchStreamingOverrides([showId])).get(showId) ?? null
 }
 
-/** Batched version of fetchStreamingOverride for resolving many shows at once, keyed by show_id. */
+/** The same for many shows at once, keyed by show_id; my own answer wins. */
 export async function fetchStreamingOverrides(showIds: number[]): Promise<Map<number, StreamingOverride>> {
   if (showIds.length === 0) return new Map()
 
-  const { data, error } = await supabase.from(TABLE_SHOW_STREAMING_OVERRIDES).select('*').in('show_id', showIds)
+  const [shared, mine] = await Promise.all([
+    supabase.from(TABLE_SHOW_STREAMING_OVERRIDES).select(COLUMNS).in('show_id', showIds),
+    supabase.from(TABLE_STREAMING_CHOICES).select(COLUMNS).in('show_id', showIds),
+  ])
+  if (shared.error) throw shared.error
+  if (mine.error) throw mine.error
 
-  if (error) throw error
-  const map = new Map<number, StreamingOverride>()
-  for (const row of (data as StreamingOverride[] | null) ?? []) {
-    map.set(row.show_id, row)
-  }
-  return map
+  const byShow = new Map<number, StreamingOverride>()
+  for (const row of (shared.data as Omit<StreamingOverride, 'is_mine'>[] | null) ?? []) byShow.set(row.show_id, { ...row, is_mine: false })
+  for (const row of (mine.data as Omit<StreamingOverride, 'is_mine'>[] | null) ?? []) byShow.set(row.show_id, { ...row, is_mine: true })
+  return byShow
 }
 
-interface SetStreamingOverrideInput {
+interface SetStreamingChoiceInput {
+  userId: string
   showId: number
   providerId: number | null
   providerName: string
   providerLogoPath: string | null
-  updatedBy: string
 }
 
-export async function setStreamingOverride(input: SetStreamingOverrideInput): Promise<StreamingOverride> {
+export async function setStreamingChoice(input: SetStreamingChoiceInput): Promise<StreamingOverride> {
   const { data, error } = await supabase
-    .from(TABLE_SHOW_STREAMING_OVERRIDES)
+    .from(TABLE_STREAMING_CHOICES)
     .upsert(
       {
+        user_id: input.userId,
         show_id: input.showId,
         provider_id: input.providerId,
         provider_name: input.providerName,
         provider_logo_path: input.providerLogoPath,
-        updated_by: input.updatedBy,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: 'show_id' },
+      { onConflict: 'user_id,show_id' },
     )
-    .select()
+    .select(COLUMNS)
     .single()
 
   if (error) throw error
-  return data as StreamingOverride
+  return { ...(data as Omit<StreamingOverride, 'is_mine'>), is_mine: true }
 }
 
-export async function clearStreamingOverride(showId: number): Promise<void> {
-  const { error } = await supabase.from(TABLE_SHOW_STREAMING_OVERRIDES).delete().eq('show_id', showId)
+/** Forgets my answer, which leaves a moderator's or the automatic one. */
+export async function clearStreamingChoice(userId: string, showId: number): Promise<void> {
+  const { error } = await supabase.from(TABLE_STREAMING_CHOICES).delete().eq('user_id', userId).eq('show_id', showId)
   if (error) throw error
 }

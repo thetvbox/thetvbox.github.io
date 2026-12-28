@@ -91,14 +91,13 @@ export interface TmdbProviderListItem {
   display_priorities: Record<string, number>
 }
 
+/** An answer to where a show streams that wins over TMDB's: the member's own, or one a moderator set for everyone. */
 export interface StreamingOverride {
-  id: string
   show_id: number
   provider_id: number | null
   provider_name: string
   provider_logo_path: string | null
-  updated_by: string | null
-  updated_at: string
+  is_mine: boolean
 }
 
 export interface AppUser {
@@ -108,6 +107,23 @@ export interface AppUser {
   username: string
   created_at: string
 }
+
+/** What any member may know of another: never a last name or an email. */
+export interface MemberCard {
+  id: string
+  username: string
+  preferred_name: string | null
+}
+
+export interface MemberProfile extends MemberCard {
+  /** Whether I may see what they watch: me, someone who let me in, or someone open to anyone. */
+  can_see: boolean
+  followers: number
+  following: number
+}
+
+/** Where I stand with someone: following them, waiting for their answer, or neither. */
+export type FollowState = 'none' | 'requested' | 'following'
 
 export interface Follow {
   id: string

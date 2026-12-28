@@ -4,7 +4,7 @@ import { createQueryBuilder } from '../test/supabaseMock'
 vi.mock('./supabase', () => ({ supabase: { from: vi.fn() } }))
 
 import { supabase } from './supabase'
-import { fetchAllUsers, fetchUserByUsername } from './users'
+import { fetchAllUsers } from './users'
 import type { AppUser } from '../types'
 
 function row(overrides: Partial<AppUser> = {}): AppUser {
@@ -35,17 +35,5 @@ describe('fetchAllUsers', () => {
   it('throws on a Supabase error', async () => {
     mockFrom({ error: new Error('boom') })
     await expect(fetchAllUsers()).rejects.toThrow('boom')
-  })
-})
-
-describe('fetchUserByUsername', () => {
-  it('returns the user when found', async () => {
-    mockFrom({ data: row() })
-    expect(await fetchUserByUsername('alice')).toEqual(row())
-  })
-
-  it('returns null when not found', async () => {
-    mockFrom({ data: null })
-    expect(await fetchUserByUsername('nobody')).toBeNull()
   })
 })

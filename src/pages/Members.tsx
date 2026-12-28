@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
-import { fetchAllUsers } from '../lib/users'
-import { fetchFollowerIds, fetchFollowingIds } from '../lib/follows'
+import { fetchFollowList, fetchRequestedIds } from '../lib/members'
 import { PAGE_HEADER_MOTION, staggerRowMotion } from '../lib/motion'
 import { profileRoute } from '../lib/routes'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useQueryParam } from '../hooks/useQueryParam'
 import { useFollowToggles } from '../hooks/useFollowToggles'
+import { usePeopleSearch } from '../hooks/usePeopleSearch'
 import FollowButton from '../components/FollowButton'
+import FollowRequests from '../components/FollowRequests'
 import Avatar from '../components/Avatar'
 import EmptyState from '../components/EmptyState'
 import Toast from '../components/Toast'
@@ -17,40 +18,44 @@ import { errorMessage } from '../lib/format'
 import ErrorText from '../components/ErrorText'
 import { RowListSkeleton } from '../components/Skeletons'
 import SearchField from '../components/SearchField'
-import type { AppUser } from '../types'
+import type { MemberCard } from '../types'
 
-/** People directory: search plus a Follow/Following button and "Follows you" badge per row. */
+/** Finding people by name, answering who asked to follow me, and the people I already know. Nobody else is listed. */
 export default function Members() {
   const { user: me } = useAuth()
   useDocumentTitle('People')
-  const [users, setUsers] = useState<AppUser[]>([])
-  const [followerIds, setFollowerIds] = useState<Set<string>>(new Set())
+  const [following, setFollowing] = useState<MemberCard[]>([])
+  const [followers, setFollowers] = useState<MemberCard[]>([])
   const [query, setQuery] = useQueryParam('q')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const { followingIds, setFollowingIds, savingIds, handleFollow, handleUnfollow, toast, dismiss } = useFollowToggles(
-    (id) => users.find((u) => u.id === id)?.username,
-  )
+  const search = usePeopleSearch(query)
+
+  const known = useMemo(() => {
+    const byId = new Map([...following, ...followers].map((p) => [p.id, p]))
+    return Array.from(byId.values()).sort((a, b) => a.username.localeCompare(b.username))
+  }, [following, followers])
+  const followerIds = useMemo(() => new Set(followers.map((p) => p.id)), [followers])
+  const people = search.isSearching ? search.found : known
+
+  const { stateOf, setRelationships, savingIds, handleFollow, handleUnfollow, handleTakeBack, toast, dismiss } =
+    useFollowToggles((id) => [...known, ...search.found].find((p) => p.id === id)?.username)
 
   useEffect(() => {
+    if (!me) return
     let cancelled = false
     // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true)
     setError(null)
-    Promise.all([
-      fetchAllUsers(),
-      me ? fetchFollowingIds(me.id) : Promise.resolve(new Set<string>()),
-      me ? fetchFollowerIds(me.id) : Promise.resolve(new Set<string>()),
-    ])
-      .then(([allUsers, following, followers]) => {
-        if (!cancelled) {
-          setUsers(allUsers)
-          setFollowingIds(following)
-          setFollowerIds(followers)
-        }
+    Promise.all([fetchFollowList(me.id, 'following'), fetchFollowList(me.id, 'followers'), fetchRequestedIds()])
+      .then(([followingRows, followerRows, requestedIds]) => {
+        if (cancelled) return
+        setFollowing(followingRows)
+        setFollowers(followerRows)
+        setRelationships(new Set(followingRows.map((p) => p.id)), requestedIds)
       })
       .catch((err) => {
-        if (!cancelled) setError(errorMessage(err, 'Failed to load members.'))
+        if (!cancelled) setError(errorMessage(err, 'Failed to load people.'))
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -58,13 +63,9 @@ export default function Members() {
     return () => {
       cancelled = true
     }
-  }, [me, setFollowingIds])
+  }, [me, setRelationships])
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return users
-    return users.filter((u) => u.username.toLowerCase().includes(q))
-  }, [users, query])
+  const shownError = search.isSearching ? search.error : error
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-6 sm:px-6 md:pb-10">
@@ -72,58 +73,56 @@ export default function Members() {
         People
       </motion.h1>
 
-      <SearchField value={query} onChange={setQuery} placeholder="Find a username…" className="mb-6" />
+      <SearchField value={query} onChange={setQuery} placeholder="Find people by name or username…" className="mb-6" />
 
-      {error && <ErrorText className="mb-4 text-sm">{error}</ErrorText>}
+      {!search.isSearching && (
+        <FollowRequests onAccepted={(member) => setFollowers((prev) => [member, ...prev])} />
+      )}
 
-      {loading ? (
+      {shownError && <ErrorText className="mb-4 text-sm">{shownError}</ErrorText>}
+
+      {(search.isSearching ? search.loading : loading) ? (
         <RowListSkeleton />
-      ) : filtered.length === 0 ? (
+      ) : shownError ? null : people.length === 0 ? (
         <EmptyState icon="🔍">
           <p className="max-w-xs text-sm text-base-500">
-            {users.length === 0 ? 'No one has registered yet.' : `No one matches “${query}”.`}
+            {search.isSearching
+              ? `No one found for “${query}”.`
+              : 'Search for people you know, then ask to follow them. You’ll see what they watch once they accept.'}
           </p>
         </EmptyState>
       ) : (
-        <ul className="space-y-2">
-          {filtered.map((u, i) => (
-            <motion.li
-              key={u.id}
-              {...staggerRowMotion(i)}
-              className="flex items-center gap-3 rounded-xl border border-hairline bg-base-850/60 p-3 transition-colors duration-200 hover:bg-base-800/70"
-            >
-              <Link to={profileRoute(u.username)} className="flex min-w-0 flex-1 items-center gap-3">
-                <Avatar username={u.username} size="md" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-base-100">
-                    @{u.username}
-                    {me?.id === u.id && (
-                      <span className="ml-2 rounded-full bg-hover-strong px-2 py-0.5 text-[10px] font-normal text-base-400">
-                        You
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-base-500">
-                    {me?.id !== u.id && followerIds.has(u.id) ? 'Follows you · ' : ''}
-                    Joined{' '}
-                    {new Date(u.created_at).toLocaleDateString(undefined, {
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </p>
-                </div>
-              </Link>
-              {me && me.id !== u.id && (
+        <>
+          {!search.isSearching && (
+            <h2 className="mb-3 font-display text-lg font-semibold text-base-100">People You Know</h2>
+          )}
+          <ul className="space-y-2">
+            {people.map((p, i) => (
+              <motion.li
+                key={p.id}
+                {...staggerRowMotion(i)}
+                className="flex items-center gap-3 rounded-xl border border-hairline bg-base-850/60 p-3 transition-colors duration-200 hover:bg-base-800/70"
+              >
+                <Link to={profileRoute(p.username)} className="flex min-w-0 flex-1 items-center gap-3">
+                  <Avatar username={p.username} size="md" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium break-words text-base-100">@{p.username}</p>
+                    <p className="text-xs text-base-500">
+                      {[p.preferred_name, followerIds.has(p.id) ? 'Follows you' : null].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                </Link>
                 <FollowButton
-                  isFollowing={followingIds.has(u.id)}
-                  saving={savingIds.has(u.id)}
-                  onFollow={() => handleFollow(u.id)}
-                  onUnfollow={() => handleUnfollow(u.id)}
+                  state={stateOf(p.id)}
+                  saving={savingIds.has(p.id)}
+                  onFollow={() => handleFollow(p.id)}
+                  onUnfollow={() => handleUnfollow(p.id)}
+                  onTakeBack={() => handleTakeBack(p.id)}
                 />
-              )}
-            </motion.li>
-          ))}
-        </ul>
+              </motion.li>
+            ))}
+          </ul>
+        </>
       )}
 
       <Toast toast={toast} onDismiss={dismiss} />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
-import { fetchUserByUsername } from '../lib/users'
+import { closedMessage, fetchMemberProfile } from '../lib/members'
 import { addShowToList, deleteList, fetchList, fetchListItems, removeShowFromList } from '../lib/lists'
 import Toast from '../components/Toast'
 import ShareButton from '../components/ShareButton'
@@ -18,14 +18,14 @@ import { offscreenSkipStyle } from '../lib/layout'
 import { PROFILE_LISTS_TAB_QUERY } from '../lib/constants'
 import { errorMessage, pluralSuffix } from '../lib/format'
 import { profileRoute, showRoute } from '../lib/routes'
-import type { AppUser, ShowList, ShowListItem } from '../types'
+import type { MemberProfile, ShowList, ShowListItem } from '../types'
 
 export default function ListDetail() {
   const { username, listId } = useParams<{ username: string; listId: string }>()
   const { user: me } = useAuth()
   const navigate = useNavigate()
 
-  const [profile, setProfile] = useState<AppUser | null | undefined>(undefined)
+  const [profile, setProfile] = useState<MemberProfile | null | undefined>(undefined)
   const [list, setList] = useState<ShowList | null | undefined>(undefined)
   const [items, setItems] = useState<ShowListItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -43,10 +43,14 @@ export default function ListDetail() {
     // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true)
     setLoadError(null)
-    Promise.all([fetchUserByUsername(username), fetchList(listId), fetchListItems(listId)])
+    Promise.all([fetchMemberProfile(username), fetchList(listId), fetchListItems(listId)])
       .then(([userRow, listRow, itemRows]) => {
         if (cancelled) return
         setProfile(userRow)
+        if (userRow && !userRow.can_see) {
+          setLoadError(closedMessage(userRow.username))
+          return
+        }
         if (listRow && userRow && listRow.user_id !== userRow.id) {
           setList(null)
           setItems([])

@@ -16,7 +16,7 @@ interface ShowDetailStreamingProps {
   onClearOverride: () => void
 }
 
-/** "Where to watch" -- the group's resolved answer, correctable by anyone. */
+/** "Where to watch", which each member can correct for themselves. */
 export default function ShowDetailStreaming({
   effectiveProvider,
   loading,
@@ -53,7 +53,7 @@ export default function ShowDetailStreaming({
           </div>
           <div>
             <p className="text-sm font-medium text-base-100">{effectiveProvider.provider_name}</p>
-            {override && <p className="text-[11px] text-base-500">Set manually</p>}
+            {override?.is_mine && <p className="text-[11px] text-base-500">Set by you</p>}
           </div>
         </div>
       ) : regionProviders ? (
@@ -66,7 +66,7 @@ export default function ShowDetailStreaming({
         <button type="button" onClick={onTogglePicker} className="text-[11px] text-accent-400 hover:underline">
           {effectiveProvider ? "Not right? Fix it" : 'Know where? Set it'}
         </button>
-        {override && (
+        {override?.is_mine && (
           <button type="button" onClick={onClearOverride} className="text-[11px] text-base-500 hover:text-base-300">
             Reset to automatic
           </button>

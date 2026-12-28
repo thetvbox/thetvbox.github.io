@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { fetchRecentShowRatingsAllUsers } from '../lib/showRatings'
@@ -28,7 +28,6 @@ import ActivityFiltersPanel from '../components/ActivityFiltersPanel'
 import FollowActivityRow from '../components/FollowActivityRow'
 import EmptyState from '../components/EmptyState'
 import Avatar from '../components/Avatar'
-import SegmentedControl from '../components/SegmentedControl'
 import { PILL_ACTIVE_CLASSES, PILL_INACTIVE_CLASSES, PILL_SIZE_CLASSES } from '../components/Chip'
 import PosterTile, { POSTER_GRID_CLASSES } from '../components/PosterTile'
 import { RowListSkeleton, ShowGridSkeleton } from '../components/Skeletons'
@@ -42,14 +41,7 @@ interface DayGroup {
   items: ActivityFeedItem[]
 }
 
-type Scope = 'following' | 'everyone'
-
-const SCOPE_OPTIONS = [
-  { value: 'following', label: 'Following' },
-  { value: 'everyone', label: 'Everyone' },
-] as const
-
-/** Returns who "did" this item, for scope-filtering and the person-chip row. */
+/** Returns who "did" this item, for keeping to people I follow and the person-chip row. */
 function actorUsername(item: ActivityFeedItem): string {
   return item.kind === 'follow' ? item.followerUsername : item.username
 }
@@ -57,6 +49,7 @@ function actorId(item: ActivityFeedItem, usernameToId: Map<string, string>): str
   return item.kind === 'follow' ? item.followerId : usernameToId.get(item.username)
 }
 
+/** What I and the people I follow have been watching, and nothing about anyone else. */
 export default function Activity() {
   const { user: me } = useAuth()
   useDocumentTitle('Activity')
@@ -67,12 +60,10 @@ export default function Activity() {
   const [showAllWatching, setShowAllWatching] = useState(false)
   const [members, setMembers] = useState<AppUser[]>([])
   const [followingIds, setFollowingIds] = useState<Set<string>>(new Set())
-  const [scope, setScope] = useState<Scope>('following')
   const [filterUsername, setFilterUsername] = useState<string | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const scopeTouched = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -142,31 +133,20 @@ export default function Activity() {
     }
   }, [watchingShowIdsKey])
 
-  useEffect(() => {
-    if (!loading && !scopeTouched.current && followingIds.size === 0) {
-      setScope('everyone')
-    }
-  }, [loading, followingIds])
-
-  function handleSetScope(next: Scope) {
-    scopeTouched.current = true
-    setScope(next)
-  }
-
   const usernameToId = useMemo(() => new Map(members.map((u) => [u.username, u.id])), [members])
 
   const scoped = useMemo(() => {
-    if (scope === 'everyone' || !me) return feed
+    if (!me) return []
     return feed.filter((item) => {
       const id = actorId(item, usernameToId)
       return id === me.id || followingIds.has(id ?? '')
     })
-  }, [feed, scope, me, followingIds, usernameToId])
+  }, [feed, me, followingIds, usernameToId])
 
   const scopedWatching = useMemo(() => {
     if (!me) return []
-    return watching.filter((w) => w.userId !== me.id && (scope === 'everyone' || followingIds.has(w.userId)))
-  }, [watching, scope, me, followingIds])
+    return watching.filter((w) => w.userId !== me.id && followingIds.has(w.userId))
+  }, [watching, me, followingIds])
 
   const activeUsernames = useMemo(() => {
     const usernames = new Set(scoped.map(actorUsername))
@@ -255,7 +235,7 @@ export default function Activity() {
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     setShowAllWatching(false)
-  }, [scope, filterUsername, selectedGenresKey])
+  }, [filterUsername, selectedGenresKey])
 
   const filtersAvailable = filterableMembers.length > 1 || watchingGenres.length > 1
   const activeFilterCount = (filterUsername ? 1 : 0) + (selectedGenres.size > 0 ? 1 : 0)
@@ -283,21 +263,17 @@ export default function Activity() {
 
   const emptyMessage = filterUsername
     ? `@${filterUsername} hasn't done anything yet.`
-    : scope === 'following'
-      ? followingIds.size === 0
-        ? "You're not following anyone yet."
-        : 'Nobody you follow has done anything yet.'
-      : "Nobody's rated or finished a show yet. Be the first."
+    : followingIds.size === 0
+      ? "You're not following anyone yet. Once someone accepts, what they watch shows up here."
+      : 'Nobody you follow has done anything yet.'
 
   const watchingEmptyMessage = filterUsername
     ? `@${filterUsername} isn't watching anything right now.`
     : selectedGenres.size > 0
       ? 'No matches for the selected genres.'
-      : scope === 'following'
-        ? followingIds.size === 0
-          ? "You're not following anyone yet."
-          : 'Nobody you follow is watching anything right now.'
-        : "Nobody's watching anything right now."
+      : followingIds.size === 0
+        ? "You're not following anyone yet."
+        : 'Nobody you follow is watching anything right now.'
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 md:pb-10">
@@ -306,20 +282,11 @@ export default function Activity() {
         <p className="mt-1 text-sm text-base-500">
           {filterUsername
             ? `What @${filterUsername} has been up to.`
-            : scope === 'following'
-              ? 'What people you follow have been up to.'
-              : 'What the group has been up to.'}
+            : 'What you and the people you follow have been up to.'}
         </p>
       </motion.div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <SegmentedControl
-          options={SCOPE_OPTIONS}
-          value={scope}
-          onChange={handleSetScope}
-          label="Activity scope"
-        />
-
         {filtersAvailable && (
           <button
             type="button"
@@ -363,9 +330,7 @@ export default function Activity() {
         <p className="mt-1 text-sm text-base-500">
           {filterUsername
             ? `What @${filterUsername} is watching right now.`
-            : scope === 'following'
-              ? 'What people you follow are watching right now.'
-              : "What everyone's watching right now."}
+            : 'What people you follow are watching right now.'}
         </p>
 
         <div className="mt-4">
@@ -401,21 +366,10 @@ export default function Activity() {
       ) : dayGroups.length === 0 ? (
         <EmptyState icon="👋">
           <p className="max-w-xs text-sm text-base-500">{emptyMessage}</p>
-          {!filterUsername && scope === 'following' && (
-            <div className="mt-3 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleSetScope('everyone')}
-                className="text-xs text-accent-400 hover:underline"
-              >
-                See everyone&apos;s activity
-              </button>
-              {followingIds.size === 0 && (
-                <Link to={ROUTES.members} className="text-xs text-accent-400 hover:underline">
-                  Find people to follow
-                </Link>
-              )}
-            </div>
+          {!filterUsername && followingIds.size === 0 && (
+            <Link to={ROUTES.members} className="mt-3 inline-block text-xs text-accent-400 hover:underline">
+              Find people to follow
+            </Link>
           )}
         </EmptyState>
       ) : (

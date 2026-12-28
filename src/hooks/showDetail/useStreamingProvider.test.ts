@@ -7,9 +7,9 @@ vi.mock('../../lib/tmdb', async () => {
   return { ...actual, detectRegion: vi.fn(), getWatchProviders: vi.fn() }
 })
 vi.mock('../../lib/streamingOverrides', () => ({
-  clearStreamingOverride: vi.fn(),
+  clearStreamingChoice: vi.fn(),
   fetchStreamingOverride: vi.fn(),
-  setStreamingOverride: vi.fn(),
+  setStreamingChoice: vi.fn(),
 }))
 vi.mock('../../lib/streamingProvider', async () => {
   const actual = await vi.importActual<typeof import('../../lib/streamingProvider')>('../../lib/streamingProvider')
@@ -17,7 +17,7 @@ vi.mock('../../lib/streamingProvider', async () => {
 })
 
 import { detectRegion, getWatchProviders } from '../../lib/tmdb'
-import { clearStreamingOverride, fetchStreamingOverride, setStreamingOverride } from '../../lib/streamingOverrides'
+import { clearStreamingChoice, fetchStreamingOverride, setStreamingChoice } from '../../lib/streamingOverrides'
 import { invalidatePlatformCache, pickBestFreeProvider } from '../../lib/streamingProvider'
 import { useStreamingProvider } from './useStreamingProvider'
 import type {
@@ -49,13 +49,11 @@ const show: TmdbShowDetail = {
 
 function overrideRow(overrides: Partial<StreamingOverride> = {}): StreamingOverride {
   return {
-    id: 'ov1',
     show_id: 100,
     provider_id: 8,
     provider_name: 'Netflix',
     provider_logo_path: '/netflix.jpg',
-    updated_by: 'u1',
-    updated_at: '2026-01-01T00:00:00Z',
+    is_mine: true,
     ...overrides,
   }
 }
@@ -94,8 +92,8 @@ beforeEach(() => {
   vi.mocked(detectRegion).mockReset().mockReturnValue('US')
   vi.mocked(getWatchProviders).mockReset().mockResolvedValue(watchProviders())
   vi.mocked(fetchStreamingOverride).mockReset().mockResolvedValue(null)
-  vi.mocked(setStreamingOverride).mockReset()
-  vi.mocked(clearStreamingOverride).mockReset()
+  vi.mocked(setStreamingChoice).mockReset()
+  vi.mocked(clearStreamingChoice).mockReset()
   vi.mocked(invalidatePlatformCache).mockReset()
   vi.mocked(pickBestFreeProvider).mockReset().mockReturnValue(null)
 })
@@ -171,7 +169,7 @@ describe('useStreamingProvider', () => {
 
   it('handlePickProvider saves the override, updates state, closes the picker, and invalidates the cache', async () => {
     const saved = overrideRow({ provider_name: 'Disney+', provider_logo_path: '/disney.jpg' })
-    vi.mocked(setStreamingOverride).mockResolvedValue(saved)
+    vi.mocked(setStreamingChoice).mockResolvedValue(saved)
     const { result } = renderHook(() => useHarness())
     await waitFor(() => expect(result.current.loadingProviders).toBe(false))
 
@@ -180,12 +178,12 @@ describe('useStreamingProvider', () => {
 
     await act(() => result.current.handlePickProvider(pick))
 
-    expect(setStreamingOverride).toHaveBeenCalledWith({
+    expect(setStreamingChoice).toHaveBeenCalledWith({
+      userId: 'u1',
       showId: 100,
       providerId: 337,
       providerName: 'Disney+',
       providerLogoPath: '/disney.jpg',
-      updatedBy: 'u1',
     })
     expect(result.current.override).toEqual(saved)
     expect(result.current.pickerOpen).toBe(false)
@@ -193,7 +191,7 @@ describe('useStreamingProvider', () => {
   })
 
   it('handlePickProvider shows an error and leaves override unchanged on failure', async () => {
-    vi.mocked(setStreamingOverride).mockRejectedValue(new Error('boom'))
+    vi.mocked(setStreamingChoice).mockRejectedValue(new Error('boom'))
     const showError = vi.fn()
     const { result } = renderHook(() => useHarness({ showError }))
     await waitFor(() => expect(result.current.loadingProviders).toBe(false))
@@ -211,7 +209,7 @@ describe('useStreamingProvider', () => {
 
     await act(() => result.current.handlePickProvider(providerListItem()))
 
-    expect(setStreamingOverride).not.toHaveBeenCalled()
+    expect(setStreamingChoice).not.toHaveBeenCalled()
   })
 
   it('handlePickProvider no-ops when show is null', async () => {
@@ -220,25 +218,26 @@ describe('useStreamingProvider', () => {
 
     await act(() => result.current.handlePickProvider(providerListItem()))
 
-    expect(setStreamingOverride).not.toHaveBeenCalled()
+    expect(setStreamingChoice).not.toHaveBeenCalled()
   })
 
-  it('handleClearOverride clears the override and invalidates the cache', async () => {
-    vi.mocked(fetchStreamingOverride).mockResolvedValue(overrideRow())
-    vi.mocked(clearStreamingOverride).mockResolvedValue(undefined)
+  it("handleClearOverride forgets my own answer and goes back to a moderator's", async () => {
+    const shared = overrideRow({ provider_name: 'Hulu', is_mine: false })
+    vi.mocked(fetchStreamingOverride).mockResolvedValueOnce(overrideRow()).mockResolvedValue(shared)
+    vi.mocked(clearStreamingChoice).mockResolvedValue(undefined)
     const { result } = renderHook(() => useHarness())
     await waitFor(() => expect(result.current.override).not.toBeNull())
 
     await act(() => result.current.handleClearOverride())
 
-    expect(clearStreamingOverride).toHaveBeenCalledWith(100)
-    expect(result.current.override).toBeNull()
+    expect(clearStreamingChoice).toHaveBeenCalledWith('u1', 100)
+    expect(result.current.override).toEqual(shared)
     expect(invalidatePlatformCache).toHaveBeenCalledWith(100)
   })
 
   it('handleClearOverride shows an error on failure', async () => {
     vi.mocked(fetchStreamingOverride).mockResolvedValue(overrideRow())
-    vi.mocked(clearStreamingOverride).mockRejectedValue(new Error('boom'))
+    vi.mocked(clearStreamingChoice).mockRejectedValue(new Error('boom'))
     const showError = vi.fn()
     const { result } = renderHook(() => useHarness({ showError }))
     await waitFor(() => expect(result.current.override).not.toBeNull())
@@ -255,7 +254,7 @@ describe('useStreamingProvider', () => {
 
     await act(() => result.current.handleClearOverride())
 
-    expect(clearStreamingOverride).not.toHaveBeenCalled()
+    expect(clearStreamingChoice).not.toHaveBeenCalled()
   })
 
   it('re-fetches when showId changes between renders', async () => {

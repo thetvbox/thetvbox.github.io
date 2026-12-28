@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as framerMotionMock from '../../test/framerMotionMock'
 
@@ -64,9 +64,13 @@ describe('ShowDetailStreaming', () => {
     expect(img).toHaveAttribute('decoding', 'async')
   })
 
-  it('shows "Set manually" only when there is a manual override', () => {
-    renderStreaming({ effectiveProvider: { provider_name: 'Netflix', logo_path: null }, override: { id: 'o1' } as never })
-    expect(screen.getByText('Set manually')).toBeInTheDocument()
+  it("says when the answer is mine, and offers no reset for a moderator's", () => {
+    renderStreaming({ effectiveProvider: { provider_name: 'Netflix', logo_path: null }, override: { is_mine: true } as never })
+    expect(screen.getByText('Set by you')).toBeInTheDocument()
+    cleanup()
+    renderStreaming({ effectiveProvider: { provider_name: 'Hulu', logo_path: null }, override: { is_mine: false } as never })
+    expect(screen.queryByText('Set by you')).not.toBeInTheDocument()
+    expect(screen.queryByText('Reset to automatic')).not.toBeInTheDocument()
   })
 
   it('shows a JustWatch link when region data is available', () => {
@@ -103,7 +107,7 @@ describe('ShowDetailStreaming', () => {
 
   it('calls onClearOverride when Reset to automatic is clicked', () => {
     const onClearOverride = vi.fn()
-    renderStreaming({ effectiveProvider: { provider_name: 'Netflix', logo_path: null }, override: { id: 'o1' } as never, onClearOverride })
+    renderStreaming({ effectiveProvider: { provider_name: 'Netflix', logo_path: null }, override: { is_mine: true } as never, onClearOverride })
     fireEvent.click(screen.getByText('Reset to automatic'))
     expect(onClearOverride).toHaveBeenCalledTimes(1)
   })

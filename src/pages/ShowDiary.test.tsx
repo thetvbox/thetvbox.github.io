@@ -5,20 +5,25 @@ import * as framerMotionMock from '../test/framerMotionMock'
 
 vi.mock('framer-motion', () => framerMotionMock)
 vi.mock('../contexts/AuthContext', () => ({ useAuth: vi.fn() }))
-vi.mock('../lib/users', () => ({ fetchUserByUsername: vi.fn() }))
+vi.mock('../lib/supabase', () => ({ supabase: {} }))
+vi.mock('../lib/members', async () => ({
+  ...(await vi.importActual<typeof import('../lib/members')>('../lib/members')),
+  fetchMemberProfile: vi.fn(),
+}))
 vi.mock('../lib/showRatings', () => ({ fetchShowRating: vi.fn() }))
 vi.mock('../lib/watched', () => ({ fetchWatchedForUserAndShow: vi.fn() }))
 vi.mock('../lib/rewatches', () => ({ fetchRewatchesForShow: vi.fn() }))
 
 import { useAuth } from '../contexts/AuthContext'
-import { fetchUserByUsername } from '../lib/users'
+import { fetchMemberProfile } from '../lib/members'
 import { fetchShowRating } from '../lib/showRatings'
 import { fetchWatchedForUserAndShow } from '../lib/watched'
 import { fetchRewatchesForShow } from '../lib/rewatches'
 import ShowDiary from './ShowDiary'
-import type { AppUser, EpisodeWatched, ShowRating, ShowRewatch } from '../types'
+import type { AppUser, EpisodeWatched, MemberProfile, ShowRating, ShowRewatch } from '../types'
 
-const bob: AppUser = { id: 'u1', email: 'bob@example.com', username: 'bob', created_at: '2026-01-01T00:00:00Z' }
+const bob: MemberProfile = { id: 'u1', username: 'bob', preferred_name: 'Bob', can_see: true, followers: 0, following: 0 }
+const bobsAccount: AppUser = { id: 'u1', username: 'bob', created_at: '2026-01-01T00:00:00Z' }
 
 function rating(overrides: Partial<ShowRating> = {}): ShowRating {
   return {
@@ -75,12 +80,12 @@ function renderDiary(username = 'bob', showId = '1') {
 }
 
 beforeEach(() => {
-  vi.mocked(fetchUserByUsername).mockReset()
+  vi.mocked(fetchMemberProfile).mockReset()
   vi.mocked(fetchShowRating).mockReset().mockResolvedValue(null)
   vi.mocked(fetchWatchedForUserAndShow).mockReset().mockResolvedValue([])
   vi.mocked(fetchRewatchesForShow).mockReset().mockResolvedValue([])
   vi.mocked(useAuth).mockReturnValue({
-    user: bob,
+    user: bobsAccount,
     signIn: vi.fn(),
     signOut: vi.fn(),
   })
@@ -88,19 +93,19 @@ beforeEach(() => {
 
 describe('ShowDiary', () => {
   it('shows a loading skeleton before data resolves', () => {
-    vi.mocked(fetchUserByUsername).mockReturnValue(new Promise(() => {}))
+    vi.mocked(fetchMemberProfile).mockReturnValue(new Promise(() => {}))
     const { container } = renderDiary()
     expect(container.querySelector('.animate-pulse')).toBeInTheDocument()
   })
 
   it('shows a not-found message for an unknown user', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(null)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(null)
     renderDiary('ghost')
     await waitFor(() => expect(screen.getByText(/No one found with username/)).toBeInTheDocument())
   })
 
   it('shows a no-activity message when there is nothing tracked', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     renderDiary()
     await waitFor(() => expect(screen.getByText('No activity for this show yet.')).toBeInTheDocument())
   })
@@ -108,11 +113,11 @@ describe('ShowDiary', () => {
   it('does not hang on the loading skeleton forever when showId is malformed', async () => {
     renderDiary('bob', 'not-a-number')
     await waitFor(() => expect(screen.getByText('No activity for this show yet.')).toBeInTheDocument())
-    expect(fetchUserByUsername).not.toHaveBeenCalled()
+    expect(fetchMemberProfile).not.toHaveBeenCalled()
   })
 
   it('shows the rating, show name, and watched count', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     vi.mocked(fetchShowRating).mockResolvedValue(rating())
     vi.mocked(fetchWatchedForUserAndShow).mockResolvedValue([watchedRow()])
     renderDiary()
@@ -122,7 +127,7 @@ describe('ShowDiary', () => {
   })
 
   it('shows an unrated message when there is no rating', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     vi.mocked(fetchWatchedForUserAndShow).mockResolvedValue([watchedRow()])
     renderDiary()
     await waitFor(() => expect(screen.getByText("You haven't rated this yet")).toBeInTheDocument())
@@ -130,40 +135,46 @@ describe('ShowDiary', () => {
 
   it("shows a third-person unrated message for a visitor's diary", async () => {
     vi.mocked(useAuth).mockReturnValue({
-      user: { ...bob, id: 'me2', username: 'me' },
+      user: { ...bobsAccount, id: 'me2', username: 'me' },
       signIn: vi.fn(),
       signOut: vi.fn(),
     })
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     vi.mocked(fetchWatchedForUserAndShow).mockResolvedValue([watchedRow()])
     renderDiary('bob')
     await waitFor(() => expect(screen.getByText("Hasn't rated this yet")).toBeInTheDocument())
   })
 
   it('lists rewatch dates', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     vi.mocked(fetchRewatchesForShow).mockResolvedValue([rewatch()])
     renderDiary()
     await waitFor(() => expect(screen.getByText('Rewatches')).toBeInTheDocument())
   })
 
   it('lists watched episodes with season/episode numbers', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     vi.mocked(fetchWatchedForUserAndShow).mockResolvedValue([watchedRow({ season_number: 2, episode_number: 3, episode_name: 'Title' })])
     renderDiary()
     await waitFor(() => expect(screen.getByText(/S2 · E3 — Title/)).toBeInTheDocument())
   })
 
   it('links to the show page', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(bob)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(bob)
     vi.mocked(fetchWatchedForUserAndShow).mockResolvedValue([watchedRow()])
     renderDiary('bob', '1')
     await waitFor(() => expect(screen.getByText(/Open show page/)).toHaveAttribute('href', '/show/1'))
   })
 
   it('shows an error message when loading fails', async () => {
-    vi.mocked(fetchUserByUsername).mockRejectedValue(new Error('load failed'))
+    vi.mocked(fetchMemberProfile).mockRejectedValue(new Error('load failed'))
     renderDiary()
     await waitFor(() => expect(screen.getByText('load failed')).toBeInTheDocument())
+  })
+
+  it('says a closed member is closed, and reads nothing of theirs', async () => {
+    vi.mocked(fetchMemberProfile).mockResolvedValue({ ...bob, can_see: false })
+    renderDiary()
+    expect(await screen.findByText('Only people @bob approves can see what they watch.')).toBeInTheDocument()
   })
 })

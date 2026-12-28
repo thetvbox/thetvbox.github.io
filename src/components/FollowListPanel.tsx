@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useFollowToggles } from '../hooks/useFollowToggles'
-import { fetchFollowerIds, fetchFollowersWithUsers, fetchFollowingIds, fetchFollowingWithUsers } from '../lib/follows'
+import { fetchFollowerIds, fetchFollowingIds } from '../lib/follows'
+import { fetchFollowList, fetchRequestedIds, removeFollower } from '../lib/members'
 import { profileRoute } from '../lib/routes'
 import FollowButton from './FollowButton'
 import Avatar from './Avatar'
@@ -11,7 +12,7 @@ import Modal from './Modal'
 import PanelHeader from './PanelHeader'
 import { errorMessage } from '../lib/format'
 import ErrorText from './ErrorText'
-import type { AppUser } from '../types'
+import type { MemberCard } from '../types'
 
 interface FollowListPanelProps {
   userId: string
@@ -19,6 +20,8 @@ interface FollowListPanelProps {
   expectedCount: number
   onClose: () => void
   onMyFollowingCountChange?: (delta: number) => void
+  /** Set on my own followers, each of whom I can remove. */
+  onRemovedFollower?: () => void
 }
 
 const MAX_SKELETON_ROWS = 6
@@ -30,21 +33,16 @@ export default function FollowListPanel({
   expectedCount,
   onClose,
   onMyFollowingCountChange,
+  onRemovedFollower,
 }: FollowListPanelProps) {
   const { user: me } = useAuth()
-  const [people, setPeople] = useState<AppUser[]>([])
+  const [people, setPeople] = useState<MemberCard[]>([])
   const [myFollowerIds, setMyFollowerIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const {
-    followingIds: myFollowingIds,
-    setFollowingIds: setMyFollowingIds,
-    savingIds,
-    handleFollow,
-    handleUnfollow,
-    toast,
-    dismiss,
-  } = useFollowToggles((id) => people.find((p) => p.id === id)?.username, onMyFollowingCountChange)
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const { stateOf, setRelationships, savingIds, handleFollow, handleUnfollow, handleTakeBack, toast, dismiss } =
+    useFollowToggles((id) => people.find((p) => p.id === id)?.username, onMyFollowingCountChange)
 
   useEffect(() => {
     if (!me) return
@@ -53,14 +51,15 @@ export default function FollowListPanel({
     setLoading(true)
     setError(null)
     Promise.all([
-      mode === 'followers' ? fetchFollowersWithUsers(userId) : fetchFollowingWithUsers(userId),
+      fetchFollowList(userId, mode),
       fetchFollowingIds(me.id),
       fetchFollowerIds(me.id),
+      fetchRequestedIds(),
     ])
-      .then(([list, followingIds, followerIds]) => {
+      .then(([list, followingIds, followerIds, requestedIds]) => {
         if (!cancelled) {
           setPeople(list)
-          setMyFollowingIds(followingIds)
+          setRelationships(followingIds, requestedIds)
           setMyFollowerIds(followerIds)
         }
       })
@@ -73,7 +72,23 @@ export default function FollowListPanel({
     return () => {
       cancelled = true
     }
-  }, [userId, mode, me, setMyFollowingIds])
+  }, [userId, mode, me, setRelationships])
+
+  /** Takes a follower away after a second tap; they aren't told. */
+  async function handleRemove(member: MemberCard) {
+    if (removingId !== member.id) {
+      setRemovingId(member.id)
+      return
+    }
+    setRemovingId(null)
+    try {
+      await removeFollower(member.id)
+      setPeople((prev) => prev.filter((p) => p.id !== member.id))
+      onRemovedFollower?.()
+    } catch {
+      setError(`Failed to remove @${member.username}. Try again.`)
+    }
+  }
 
   return (
     <Modal
@@ -113,11 +128,23 @@ export default function FollowListPanel({
                 {me && me.id !== p.id && (
                   <FollowButton
                     size="sm"
-                    isFollowing={myFollowingIds.has(p.id)}
+                    state={stateOf(p.id)}
                     saving={savingIds.has(p.id)}
                     onFollow={() => handleFollow(p.id)}
                     onUnfollow={() => handleUnfollow(p.id)}
+                    onTakeBack={() => handleTakeBack(p.id)}
                   />
+                )}
+                {mode === 'followers' && onRemovedFollower && (
+                  <button
+                    type="button"
+                    aria-label={removingId === p.id ? `Confirm removing @${p.username}` : `Remove @${p.username}`}
+                    onClick={() => handleRemove(p)}
+                    onBlur={() => setRemovingId(null)}
+                    className={`shrink-0 text-xs ${removingId === p.id ? 'text-danger' : 'text-base-500 hover:text-base-300'}`}
+                  >
+                    {removingId === p.id ? 'Remove?' : 'Remove'}
+                  </button>
                 )}
               </li>
             ))}

@@ -60,7 +60,7 @@ function providerNames(region: TmdbWatchProviderRegion | null): Set<string> {
   return new Set(combined.filter((p) => !isLowSignalProvider(p.provider_name)).map((p) => p.provider_name))
 }
 
-/** Resolves the group's full "where to watch" picture for one show: manual override wins for the badge pick alone. */
+/** Resolves the full "where to watch" picture for one show: an answer of my own or a moderator's wins for the badge pick alone. */
 async function resolveShowProviders(
   showId: number,
   region: string,

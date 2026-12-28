@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { detectRegion, getWatchProviders } from '../../lib/tmdb'
-import { clearStreamingOverride, fetchStreamingOverride, setStreamingOverride } from '../../lib/streamingOverrides'
+import { clearStreamingChoice, fetchStreamingOverride, setStreamingChoice } from '../../lib/streamingOverrides'
 import { invalidatePlatformCache, pickBestFreeProvider } from '../../lib/streamingProvider'
 import type { AppUser, StreamingOverride, TmdbProviderListItem, TmdbShowDetail, TmdbWatchProviders } from '../../types'
 
-/** Loads watch-provider data and the group's manual override for one show, with handlers to change it. */
+/** Loads watch-provider data and any answer that wins over it for one show, with handlers to change my own. */
 export function useStreamingProvider(
   showId: number,
   show: TmdbShowDetail | null,
@@ -47,16 +47,16 @@ export function useStreamingProvider(
     ? { provider_name: override.provider_name, logo_path: override.provider_logo_path }
     : bestFreeProvider
 
-  /** Sets the group's manual streaming-provider override for this show. */
+  /** Keeps where this show streams for me. */
   async function handlePickProvider(p: TmdbProviderListItem) {
     if (!user || !show) return
     try {
-      const saved = await setStreamingOverride({
+      const saved = await setStreamingChoice({
+        userId: user.id,
         showId: show.id,
         providerId: p.provider_id,
         providerName: p.provider_name,
         providerLogoPath: p.logo_path,
-        updatedBy: user.id,
       })
       setOverride(saved)
       setPickerOpen(false)
@@ -66,12 +66,12 @@ export function useStreamingProvider(
     }
   }
 
-  /** Clears the manual override, falling back to the auto-picked free provider. */
+  /** Forgets my own answer, falling back to a moderator's or the auto-picked free provider. */
   async function handleClearOverride() {
-    if (!show) return
+    if (!user || !show) return
     try {
-      await clearStreamingOverride(show.id)
-      setOverride(null)
+      await clearStreamingChoice(user.id, show.id)
+      setOverride(await fetchStreamingOverride(show.id).catch(() => null))
       invalidatePlatformCache(show.id)
     } catch {
       showError('Failed to reset streaming provider. Try again.')

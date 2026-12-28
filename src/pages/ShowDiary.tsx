@@ -6,7 +6,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { fetchShowRating } from '../lib/showRatings'
 import { fetchWatchedForUserAndShow } from '../lib/watched'
 import { fetchRewatchesForShow } from '../lib/rewatches'
-import { fetchUserByUsername } from '../lib/users'
+import { closedMessage, fetchMemberProfile } from '../lib/members'
 import { posterUrl } from '../lib/tmdb'
 import { formatShortDate } from '../lib/date'
 import { staggerRowMotion } from '../lib/motion'
@@ -16,14 +16,14 @@ import BackButton from '../components/BackButton'
 import CenteredMessage from '../components/CenteredMessage'
 import StarGlyph from '../components/StarGlyph'
 import { errorMessage } from '../lib/format'
-import type { AppUser, EpisodeWatched, ShowRating, ShowRewatch } from '../types'
+import type { EpisodeWatched, MemberProfile, ShowRating, ShowRewatch } from '../types'
 
 export default function ShowDiary() {
   const { username, showId } = useParams<{ username: string; showId: string }>()
   const { user: me } = useAuth()
   const showIdNum = Number(showId)
 
-  const [profile, setProfile] = useState<AppUser | null | undefined>(undefined)
+  const [profile, setProfile] = useState<MemberProfile | null | undefined>(undefined)
   const [rating, setRating] = useState<ShowRating | null>(null)
   const [watched, setWatched] = useState<EpisodeWatched[]>([])
   const [rewatches, setRewatches] = useState<ShowRewatch[]>([])
@@ -42,11 +42,12 @@ export default function ShowDiary() {
     setLoading(true)
     setError(null)
 
-    fetchUserByUsername(username)
+    fetchMemberProfile(username)
       .then(async (found) => {
         if (cancelled) return
         setProfile(found)
-        if (found) {
+        if (found && !found.can_see) setError(closedMessage(found.username))
+        else if (found) {
           const [ratingRow, watchedRows, rewatchRows] = await Promise.all([
             fetchShowRating(found.id, showIdNum),
             fetchWatchedForUserAndShow(found.id, showIdNum),

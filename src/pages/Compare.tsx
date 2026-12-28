@@ -4,7 +4,9 @@ import { motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { fetchRecentShowRatings } from '../lib/showRatings'
-import { fetchUserByUsername } from '../lib/users'
+import { fetchSeasonRatingsForUser } from '../lib/seasonRatings'
+import { ratedShows } from '../lib/ratedShows'
+import { closedMessage, fetchMemberProfile } from '../lib/members'
 import { PAGE_HEADER_MOTION, staggerRowMotion } from '../lib/motion'
 import { LARGE_ACTIVITY_FETCH_LIMIT, MAX_RATING_DIFF } from '../lib/constants'
 import { ROUTES, showRoute } from '../lib/routes'
@@ -17,7 +19,7 @@ import StatCard from '../components/StatCard'
 import { errorMessage } from '../lib/format'
 import ErrorText from '../components/ErrorText'
 import { RowListSkeleton } from '../components/Skeletons'
-import type { AppUser, ShowRating } from '../types'
+import type { MemberProfile, ShowRating } from '../types'
 
 interface SharedShow {
   showId: number
@@ -28,11 +30,20 @@ interface SharedShow {
   diff: number
 }
 
+/** Every show someone has rated, itself or by its seasons, as their profile counts them. */
+async function fetchRatedShows(userId: string): Promise<ShowRating[]> {
+  const [shows, seasons] = await Promise.all([
+    fetchRecentShowRatings(userId, LARGE_ACTIVITY_FETCH_LIMIT),
+    fetchSeasonRatingsForUser(userId, LARGE_ACTIVITY_FETCH_LIMIT),
+  ])
+  return ratedShows(shows, seasons)
+}
+
 export default function Compare() {
   const { username } = useParams<{ username: string }>()
   const { user: me } = useAuth()
   useDocumentTitle(username ? `You vs @${username}` : 'Compare')
-  const [them, setThem] = useState<AppUser | null | undefined>(undefined)
+  const [them, setThem] = useState<MemberProfile | null | undefined>(undefined)
   const [myRatings, setMyRatings] = useState<ShowRating[]>([])
   const [theirRatings, setTheirRatings] = useState<ShowRating[]>([])
   const [loading, setLoading] = useState(true)
@@ -44,16 +55,18 @@ export default function Compare() {
     let cancelled = false
     // oxlint-disable-next-line react/set-state-in-effect
     setThem(undefined)
+    setError(null)
     setLoading(true)
 
-    fetchUserByUsername(username)
+    fetchMemberProfile(username)
       .then(async (found) => {
         if (cancelled) return
         setThem(found)
-        if (found) {
+        if (found && !found.can_see) setError(closedMessage(found.username))
+        else if (found) {
           const [mine, theirs] = await Promise.all([
-            fetchRecentShowRatings(me.id, LARGE_ACTIVITY_FETCH_LIMIT),
-            fetchRecentShowRatings(found.id, LARGE_ACTIVITY_FETCH_LIMIT),
+            fetchRatedShows(me.id),
+            fetchRatedShows(found.id),
           ])
           if (!cancelled) {
             setMyRatings(mine)
@@ -121,7 +134,7 @@ export default function Compare() {
 
       {loading ? (
         <RowListSkeleton />
-      ) : shared.length === 0 ? (
+      ) : error ? null : shared.length === 0 ? (
         <EmptyState icon="🤝">
           <p className="max-w-xs text-sm text-base-500">
             No overlap yet — you haven&apos;t rated any of the same shows.

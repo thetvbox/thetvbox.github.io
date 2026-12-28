@@ -8,21 +8,14 @@ import {
   fetchAllFollows,
   fetchFollowCounts,
   fetchFollowerIds,
-  fetchFollowersWithUsers,
   fetchFollowingIds,
-  fetchFollowingWithUsers,
-  followUser,
   isFollowingUser,
   unfollowUser,
 } from './follows'
-import type { AppUser, Follow } from '../types'
+import type { Follow } from '../types'
 
 function follow(overrides: Partial<Follow> = {}): Follow {
   return { id: 'f1', follower_id: 'u1', followed_id: 'u2', created_at: '2026-01-01T00:00:00Z', ...overrides }
-}
-
-function user(overrides: Partial<AppUser> = {}): AppUser {
-  return { id: 'u2', email: 'b@example.com', username: 'bob', created_at: '2026-01-01T00:00:00Z', ...overrides }
 }
 
 /** Queues up a sequence of query-builder results for successive supabase.from() calls. */
@@ -88,54 +81,15 @@ describe('fetchFollowCounts', () => {
   })
 })
 
-describe('followUser / unfollowUser', () => {
-  it('followUser inserts and returns the saved row', async () => {
-    queueFrom({ data: follow() })
-    expect(await followUser('u1', 'u2')).toEqual(follow())
-  })
-
-  it('followUser throws on a Supabase error', async () => {
-    queueFrom({ error: new Error('insert failed') })
-    await expect(followUser('u1', 'u2')).rejects.toThrow('insert failed')
-  })
-
-  it('unfollowUser resolves without error on success', async () => {
+describe('unfollowUser', () => {
+  it('resolves without error on success', async () => {
     queueFrom({})
     await expect(unfollowUser('u1', 'u2')).resolves.toBeUndefined()
   })
 
-  it('unfollowUser throws on a Supabase error', async () => {
+  it('throws on a Supabase error', async () => {
     queueFrom({ error: new Error('delete failed') })
     await expect(unfollowUser('u1', 'u2')).rejects.toThrow('delete failed')
-  })
-})
-
-describe('fetchFollowersWithUsers / fetchFollowingWithUsers', () => {
-  it('resolves follower ids to user rows in the same order', async () => {
-    queueFrom(
-      { data: [{ follower_id: 'u2', created_at: '2026-01-02T00:00:00Z' }, { follower_id: 'u3', created_at: '2026-01-01T00:00:00Z' }] },
-      { data: [user({ id: 'u3', username: 'carol' }), user({ id: 'u2', username: 'bob' })] },
-    )
-    const result = await fetchFollowersWithUsers('u1')
-    expect(result.map((u) => u.id)).toEqual(['u2', 'u3'])
-  })
-
-  it('drops ids that have no matching user row', async () => {
-    queueFrom({ data: [{ follower_id: 'ghost', created_at: '2026-01-01T00:00:00Z' }] }, { data: [] })
-    expect(await fetchFollowersWithUsers('u1')).toEqual([])
-  })
-
-  it('returns an empty array with zero follows, skipping the user lookup entirely', async () => {
-    const builders = queueFrom({ data: [] })
-    const result = await fetchFollowersWithUsers('u1')
-    expect(result).toEqual([])
-    expect(vi.mocked(supabase.from).mock.calls.length).toBe(builders.length)
-  })
-
-  it('fetchFollowingWithUsers resolves followed ids to user rows', async () => {
-    queueFrom({ data: [{ followed_id: 'u2', created_at: '2026-01-01T00:00:00Z' }] }, { data: [user()] })
-    const result = await fetchFollowingWithUsers('u1')
-    expect(result.map((u) => u.id)).toEqual(['u2'])
   })
 })
 

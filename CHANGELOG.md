@@ -6,6 +6,16 @@ All notable changes to TV Box are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Changed
+
+- Only people you approve see what you watch. Following someone asks them
+  first, People finds members by name instead of listing everyone, and
+  requests are answered there.
+- Activity is you and the people you follow.
+- Where a show streams is your own choice, not one shared by everyone.
+- Shows rated season by season count as rated, on profiles, in Compare, and
+  in Year in Review.
+
 ### Removed
 
 - The site passcode screen is gone: anyone can reach sign-in, and the

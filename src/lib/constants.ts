@@ -17,6 +17,8 @@ export const NOTIFICATIONS_STALE_SEEN_DAYS = 1
 export const NOTIFICATION_FETCH_LIMIT = 30
 export const SEARCH_DEBOUNCE_MS = 350
 export const FILTER_DEBOUNCE_MS = 350
+/** The server looks people up from this many letters on. */
+export const PEOPLE_SEARCH_MIN_LENGTH = 2
 
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6838069543'
 export const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
@@ -59,12 +61,24 @@ export const TABLE_SHOW_REWATCHES = 'show_rewatches'
 export const TABLE_WATCHLIST = 'watchlist'
 export const TABLE_SHOW_LISTS = 'show_lists'
 export const TABLE_SHOW_LIST_ITEMS = 'show_list_items'
+/** Answers a moderator has set for everyone. */
 export const TABLE_SHOW_STREAMING_OVERRIDES = 'show_streaming_overrides'
+/** Where each member says a show streams for them. */
+export const TABLE_STREAMING_CHOICES = 'streaming_choices'
 export const TABLE_FOLLOWS = 'follows'
 export const TABLE_NOTIFICATIONS = 'notifications'
 export const TABLE_PERSONAL_ACCESS_TOKENS = 'personal_access_tokens'
 export const TABLE_PUSH_SUBSCRIPTIONS = 'push_subscriptions'
 
+export const RPC_FIND_MEMBERS = 'find_members'
+export const RPC_MEMBER_PROFILE = 'member_profile'
+export const RPC_FOLLOW_LIST = 'follow_list'
+export const RPC_ASK_TO_FOLLOW = 'ask_to_follow'
+export const RPC_TAKE_BACK_FOLLOW_REQUEST = 'take_back_follow_request'
+export const RPC_PEOPLE_I_ASKED = 'people_i_asked_to_follow'
+export const RPC_REQUESTS_TO_FOLLOW_ME = 'requests_to_follow_me'
+export const RPC_ANSWER_FOLLOW_REQUEST = 'answer_follow_request'
+export const RPC_REMOVE_FOLLOWER = 'remove_follower'
 export const RPC_CLAIM_ACCOUNT = 'claim_account_by_email'
 export const RPC_REGISTER_PUSH_SUBSCRIPTION = 'register_push_subscription'
 export const RPC_RECORD_SEASON_SPLITS = 'record_season_splits'

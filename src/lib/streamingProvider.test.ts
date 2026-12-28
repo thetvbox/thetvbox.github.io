@@ -92,13 +92,11 @@ describe('resolveShowPlatforms', () => {
         [
           101,
           {
-            id: 'o1',
             show_id: 101,
             provider_id: 9,
             provider_name: 'Manual Pick',
             provider_logo_path: '/manual.png',
-            updated_by: 'u1',
-            updated_at: '2024-01-01T00:00:00Z',
+            is_mine: true,
           },
         ],
       ]),

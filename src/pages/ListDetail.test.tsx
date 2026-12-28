@@ -5,7 +5,11 @@ import * as framerMotionMock from '../test/framerMotionMock'
 
 vi.mock('framer-motion', () => framerMotionMock)
 vi.mock('../contexts/AuthContext', () => ({ useAuth: vi.fn() }))
-vi.mock('../lib/users', () => ({ fetchUserByUsername: vi.fn() }))
+vi.mock('../lib/supabase', () => ({ supabase: {} }))
+vi.mock('../lib/members', async () => ({
+  ...(await vi.importActual<typeof import('../lib/members')>('../lib/members')),
+  fetchMemberProfile: vi.fn(),
+}))
 vi.mock('../lib/lists', () => ({
   addShowToList: vi.fn(),
   deleteList: vi.fn(),
@@ -15,12 +19,13 @@ vi.mock('../lib/lists', () => ({
 }))
 
 import { useAuth } from '../contexts/AuthContext'
-import { fetchUserByUsername } from '../lib/users'
+import { fetchMemberProfile } from '../lib/members'
 import { addShowToList, deleteList, fetchList, fetchListItems, removeShowFromList } from '../lib/lists'
 import ListDetail from './ListDetail'
-import type { AppUser, ShowList, ShowListItem } from '../types'
+import type { AppUser, MemberProfile, ShowList, ShowListItem } from '../types'
 
-const owner: AppUser = { id: 'owner1', email: 'owner@example.com', username: 'owner', created_at: '2026-01-01T00:00:00Z' }
+const owner: MemberProfile = { id: 'owner1', username: 'owner', preferred_name: null, can_see: true, followers: 0, following: 0 }
+const ownerAccount: AppUser = { id: 'owner1', username: 'owner', created_at: '2026-01-01T00:00:00Z' }
 
 function list(overrides: Partial<ShowList> = {}): ShowList {
   return {
@@ -63,14 +68,14 @@ function renderPage(username = 'owner', listId = 'l1') {
 }
 
 beforeEach(() => {
-  vi.mocked(fetchUserByUsername).mockReset()
+  vi.mocked(fetchMemberProfile).mockReset()
   vi.mocked(fetchList).mockReset()
   vi.mocked(fetchListItems).mockReset().mockResolvedValue([])
   vi.mocked(addShowToList).mockReset()
   vi.mocked(deleteList).mockReset()
   vi.mocked(removeShowFromList).mockReset().mockResolvedValue(undefined)
   vi.mocked(useAuth).mockReturnValue({
-    user: owner,
+    user: ownerAccount,
     signIn: vi.fn(),
     signOut: vi.fn(),
   })
@@ -78,28 +83,28 @@ beforeEach(() => {
 
 describe('ListDetail', () => {
   it('shows a loading skeleton before data resolves', () => {
-    vi.mocked(fetchUserByUsername).mockReturnValue(new Promise(() => {}))
+    vi.mocked(fetchMemberProfile).mockReturnValue(new Promise(() => {}))
     vi.mocked(fetchList).mockReturnValue(new Promise(() => {}))
     const { container } = renderPage()
     expect(container.querySelector('.animate-pulse')).toBeInTheDocument()
   })
 
   it('shows a not-found message when the list does not exist', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(null)
     renderPage()
     await waitFor(() => expect(screen.getByText('List not found.')).toBeInTheDocument())
   })
 
   it("treats a list belonging to someone else as not found", async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list({ user_id: 'someone-else' }))
     renderPage()
     await waitFor(() => expect(screen.getByText('List not found.')).toBeInTheDocument())
   })
 
   it('shows the list name, description, and item count', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list({ description: 'My picks' }))
     vi.mocked(fetchListItems).mockResolvedValue([item()])
     renderPage()
@@ -109,14 +114,14 @@ describe('ListDetail', () => {
   })
 
   it('shows an empty state with no items', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     renderPage()
     await waitFor(() => expect(screen.getByText(/Nothing on this list yet/)).toBeInTheDocument())
   })
 
   it('shows a remove button and Delete list control for the owner', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(fetchListItems).mockResolvedValue([item()])
     renderPage()
@@ -125,7 +130,7 @@ describe('ListDetail', () => {
   })
 
   it('keeps the remove button visible on keyboard focus, not just hover', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(fetchListItems).mockResolvedValue([item()])
     renderPage()
@@ -135,11 +140,11 @@ describe('ListDetail', () => {
 
   it('hides owner controls for a visitor', async () => {
     vi.mocked(useAuth).mockReturnValue({
-      user: { ...owner, id: 'visitor1' },
+      user: { ...ownerAccount, id: 'visitor1' },
       signIn: vi.fn(),
       signOut: vi.fn(),
     })
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(fetchListItems).mockResolvedValue([item()])
     renderPage()
@@ -148,7 +153,7 @@ describe('ListDetail', () => {
   })
 
   it('removes a show and offers undo', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(fetchListItems).mockResolvedValue([item()])
     renderPage()
@@ -159,7 +164,7 @@ describe('ListDetail', () => {
   })
 
   it('confirms then deletes the list', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(deleteList).mockResolvedValue(undefined)
     renderPage()
@@ -170,7 +175,7 @@ describe('ListDetail', () => {
   })
 
   it('returns to the lists tab of the profile after deleting', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(deleteList).mockResolvedValue(undefined)
     renderPage()
@@ -181,7 +186,7 @@ describe('ListDetail', () => {
   })
 
   it('shows an error and stays on the page if delete fails', async () => {
-    vi.mocked(fetchUserByUsername).mockResolvedValue(owner)
+    vi.mocked(fetchMemberProfile).mockResolvedValue(owner)
     vi.mocked(fetchList).mockResolvedValue(list())
     vi.mocked(deleteList).mockRejectedValue(new Error('boom'))
     renderPage()
@@ -189,5 +194,11 @@ describe('ListDetail', () => {
     fireEvent.click(screen.getByText('Delete list'))
     fireEvent.click(screen.getByText('Confirm'))
     await waitFor(() => expect(screen.getByText('Failed to delete this list. Try again.')).toBeInTheDocument())
+  })
+
+  it('says a closed member is closed, and reads nothing of theirs', async () => {
+    vi.mocked(fetchMemberProfile).mockResolvedValue({ ...owner, can_see: false })
+    renderPage()
+    expect(await screen.findByText('Only people @owner approves can see what they watch.')).toBeInTheDocument()
   })
 })

@@ -125,19 +125,15 @@ describe('Activity', () => {
     await waitFor(() => expect(screen.getByText('load failed')).toBeInTheDocument())
   })
 
-  it('auto-switches to Everyone scope when the user follows no one', async () => {
-    renderActivity()
-    await waitFor(() => expect(screen.getByText('Everyone').closest('button')).toHaveAttribute('aria-checked', 'true'))
-    expect(screen.getByText("Nobody's rated or finished a show yet. Be the first.")).toBeInTheDocument()
-  })
-
   it('renders activity grouped under a day heading', async () => {
+    vi.mocked(fetchFollowingIds).mockResolvedValue(new Set(['u2']))
     vi.mocked(fetchRecentShowRatingsAllUsers).mockResolvedValue([ratingFor(friend)])
     renderActivity()
     await waitFor(() => expect(screen.getByText('Rated Show One')).toBeInTheDocument())
   })
 
   it('shows at most the feed limit of the newest events', async () => {
+    vi.mocked(fetchFollowingIds).mockResolvedValue(new Set(['u2']))
     const ratings = Array.from({ length: ACTIVITY_FEED_LIMIT + 5 }, (_, i) =>
       ratingFor(friend, {
         id: `r-${i}`,
@@ -153,7 +149,14 @@ describe('Activity', () => {
     expect(screen.queryByText('Rated Show 1')).not.toBeInTheDocument()
   })
 
-  it('filters the feed to people you follow when Following is active', async () => {
+  it('sends someone who follows nobody to find people', async () => {
+    vi.mocked(fetchRecentShowRatingsAllUsers).mockResolvedValue([ratingFor(stranger)])
+    renderActivity()
+    expect(await screen.findByText('Find people to follow')).toHaveAttribute('href', '/members')
+    expect(screen.queryByText('Rated Show One')).not.toBeInTheDocument()
+  })
+
+  it('shows only people I follow, whatever else can be read', async () => {
     vi.mocked(fetchFollowingIds).mockResolvedValue(new Set(['u2']))
     vi.mocked(fetchRecentShowRatingsAllUsers).mockResolvedValue([
       ratingFor(friend, { id: 'r-friend' }),
@@ -162,8 +165,6 @@ describe('Activity', () => {
     renderActivity()
     await waitFor(() => expect(screen.getByText('Rated Show One')).toBeInTheDocument())
     expect(screen.queryByText('Rated Show Two')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByText('Everyone'))
-    await waitFor(() => expect(screen.getByText('Rated Show Two')).toBeInTheDocument())
   })
 
   it('does not show the Filters trigger when at most one member has activity and Now Watching has no genre facet', async () => {
@@ -197,30 +198,6 @@ describe('Activity', () => {
     expect(screen.getByText('Rated Show One')).toBeInTheDocument()
     expect(screen.queryByText('Rated Show Two')).not.toBeInTheDocument()
     expect(screen.getByText('What @friend has been up to.')).toBeInTheDocument()
-  })
-
-  it('clears the person filter if switching scope drops them from the pool', async () => {
-    vi.mocked(fetchFollowingIds).mockResolvedValue(new Set(['u2']))
-    vi.mocked(fetchRecentShowRatingsAllUsers).mockResolvedValue([
-      ratingFor(friend, { id: 'r-friend' }),
-      ratingFor(stranger, { id: 'r-stranger', show_id: 2, show_name: 'Show Two' }),
-    ])
-    renderActivity()
-    await waitFor(() => expect(screen.getByText('Rated Show One')).toBeInTheDocument())
-    fireEvent.click(screen.getByText('Everyone'))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Filters' })
-    fireEvent.click(within(dialog).getByText('@stranger'))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen.getByText('Rated Show Two')).toBeInTheDocument())
-
-    // Switching back to Following drops @stranger from the filterable pool -- with only @friend
-    // left active, the Filters trigger (and its person filter) disappears entirely.
-    fireEvent.click(screen.getByText('Following'))
-    await waitFor(() => expect(screen.getByText('Rated Show One')).toBeInTheDocument())
-    expect(screen.queryByText('Rated Show Two')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Filters' })).not.toBeInTheDocument()
   })
 
   it('clicking the already-selected person again clears the filter (no "All" option)', async () => {
@@ -276,24 +253,6 @@ describe('Activity', () => {
     await waitFor(() => expect(screen.getAllByText('Show One').length).toBeGreaterThan(0))
     expect(screen.getByText('@friend')).toBeInTheDocument()
     expect(screen.getByText('0/10 episodes')).toBeInTheDocument()
-  })
-
-  it("hides a followed person's Now Watching entry after switching back to Following scope", async () => {
-    vi.mocked(fetchFollowingIds).mockResolvedValue(new Set(['u2']))
-    vi.mocked(fetchStartedAllUsers).mockResolvedValue([
-      startedFor(friend),
-      startedFor(stranger, { id: 's-stranger', show_id: 2, show_name: 'Show Two' }),
-    ])
-    renderActivity()
-    await waitFor(() => expect(screen.getAllByText('Show One').length).toBeGreaterThan(0))
-    expect(screen.queryByText('Show Two')).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByText('Everyone'))
-    await waitFor(() => expect(screen.getAllByText('Show Two').length).toBeGreaterThan(0))
-
-    fireEvent.click(screen.getByText('Following'))
-    await waitFor(() => expect(screen.queryByText('Show Two')).not.toBeInTheDocument())
-    expect(screen.getAllByText('Show One').length).toBeGreaterThan(0)
   })
 
   it('shows an empty message in Now Watching when nobody followed is watching anything', async () => {

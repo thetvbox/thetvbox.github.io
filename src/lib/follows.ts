@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import { fetchPaginated } from './pagination'
-import { GROUP_ACTIVITY_FETCH_LIMIT, MEMBER_COLUMNS, TABLE_FOLLOWS, TABLE_USERS } from './constants'
-import type { AppUser, Follow } from '../types'
+import { GROUP_ACTIVITY_FETCH_LIMIT, TABLE_FOLLOWS } from './constants'
+import type { Follow } from '../types'
 
 /** Fetches every id the current user follows. */
 export async function fetchFollowingIds(userId: string): Promise<Set<string>> {
@@ -39,17 +39,6 @@ export async function fetchFollowCounts(userId: string): Promise<{ followers: nu
   return { followers: followers.count ?? 0, following: following.count ?? 0 }
 }
 
-export async function followUser(followerId: string, followedId: string): Promise<Follow> {
-  const { data, error } = await supabase
-    .from(TABLE_FOLLOWS)
-    .insert({ follower_id: followerId, followed_id: followedId })
-    .select()
-    .single()
-
-  if (error) throw error
-  return data as Follow
-}
-
 export async function unfollowUser(followerId: string, followedId: string): Promise<void> {
   const { error } = await supabase
     .from(TABLE_FOLLOWS)
@@ -60,40 +49,7 @@ export async function unfollowUser(followerId: string, followedId: string): Prom
   if (error) throw error
 }
 
-/** Resolves user ids to AppUser rows in the same order as the input. */
-async function resolveUsersInOrder(ids: string[]): Promise<AppUser[]> {
-  if (ids.length === 0) return []
-  const { data, error } = await supabase.from(TABLE_USERS).select(MEMBER_COLUMNS).in('id', ids)
-  if (error) throw error
-  const byId = new Map((data ?? []).map((u) => [(u as AppUser).id, u as AppUser]))
-  return ids.map((id) => byId.get(id)).filter((u): u is AppUser => Boolean(u))
-}
-
-/** Fetches followers of userId, most recently followed first. */
-export async function fetchFollowersWithUsers(userId: string): Promise<AppUser[]> {
-  const { data, error } = await supabase
-    .from(TABLE_FOLLOWS)
-    .select('follower_id, created_at')
-    .eq('followed_id', userId)
-    .order('created_at', { ascending: false })
-
-  if (error) throw error
-  return resolveUsersInOrder((data ?? []).map((r) => r.follower_id as string))
-}
-
-/** Fetches who userId follows, most recently followed first. */
-export async function fetchFollowingWithUsers(userId: string): Promise<AppUser[]> {
-  const { data, error } = await supabase
-    .from(TABLE_FOLLOWS)
-    .select('followed_id, created_at')
-    .eq('follower_id', userId)
-    .order('created_at', { ascending: false })
-
-  if (error) throw error
-  return resolveUsersInOrder((data ?? []).map((r) => r.followed_id as string))
-}
-
-/** Fetches every follow edge across the group, for the Activity feed's follow events. */
+/** Fetches every follow I may see, for the Activity feed's follow events. */
 export async function fetchAllFollows(limit = GROUP_ACTIVITY_FETCH_LIMIT): Promise<Follow[]> {
   return fetchPaginated<Follow>(
     (from, to) =>
