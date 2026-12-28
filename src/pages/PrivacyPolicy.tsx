@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'December 26, 2026'
+const LAST_UPDATED = 'December 27, 2026'
 
 /** The privacy policy, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function PrivacyPolicy() {
@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
             ],
             [
               'What you add',
-              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, your reactions, who you follow, and who you block.',
+              'the shows and episodes you mark watched, your ratings, watchlist, lists, rewatches, the streaming services and genres you pick, your reactions, who you follow or ask to, and who you block.',
             ],
             [
               'Profile picture',
@@ -34,7 +34,7 @@ export default function PrivacyPolicy() {
             ],
             [
               'Only if you turn them on',
-              'a notification token, so TV Box can tell you when someone follows you or reacts to you, and when people you follow rate or finish a show; and a personal token for Siri shortcuts.',
+              'a notification token, so TV Box can tell you when someone follows you or reacts to you, when people you follow rate or finish a show, and what friends watched each week; and a personal token for Siri shortcuts.',
             ],
             [
               'Age range',
@@ -58,16 +58,36 @@ export default function PrivacyPolicy() {
       <LegalSection title="How it's used">
         <p>
           Only to run TV Box: keeping your library in sync between the app and the website, showing your activity to
-          other members, suggesting what to watch, sending the notifications you asked for, reviewing reports, and fixing
+          the people you let see it, suggesting what to watch, sending the notifications you asked for, reviewing reports, and fixing
           problems. Nothing is used for advertising, and nothing is sold or rented.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Looking around without an account">
+        <p>
+          In the iPhone app you can look at shows before you sign in. TV Box keeps nothing about you then. The app asks
+          TMDB, Trakt, and TVmaze about the shows you open or search for, and TV Box&apos;s server where they stream, as
+          described below. Recent searches stay on your device.
         </p>
       </LegalSection>
 
       <LegalSection title="Who sees your activity">
         <p>
-          Other members can see your name, username, profile picture, what you&apos;ve watched, your ratings, reactions,
-          lists, and follows, in the app and on this website. A picture also opens for anyone who has its web address. Your email address and date of birth are never shown. Anyone you block, and anyone who
-          blocks you, no longer sees your activity, and you no longer see theirs.
+          Only the people you approve see what you&apos;ve watched, your ratings, reactions, lists, and follows, in the app
+          and on this website. In the app&apos;s Settings you can let anyone on TV Box see them instead.
+        </p>
+        <p>
+          Any member can see your first name, your username, your profile picture, and how many people you follow and are
+          followed by, and can find you by searching unless you turn that off in the app&apos;s Settings. A picture also
+          opens for anyone who has its web address. Your last name is only for the people who can see your shows, and your
+          email address and date of birth are never shown.
+        </p>
+        <p>
+          TV Box counts how many members watched each show in a week to list what&apos;s popular. It lists only shows at
+          least five members watched, and never says who.
+        </p>
+        <p>
+          Anyone you block, and anyone who blocks you, no longer sees your activity, and you no longer see theirs.
         </p>
       </LegalSection>
 

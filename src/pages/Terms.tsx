@@ -1,6 +1,6 @@
 import { ContactLink, LegalList, LegalPage, LegalSection } from '../components/LegalPage'
 
-const LAST_UPDATED = 'December 25, 2026'
+const LAST_UPDATED = 'December 27, 2026'
 
 /** The terms of use, matching the iPhone app's, at the public URL App Store Connect links to. See App.tsx for the gate bypass. */
 export default function Terms() {
@@ -45,8 +45,8 @@ export default function Terms() {
 
       <LegalSection title="Your content">
         <p>
-          What you add stays yours. You let TV Box store it and show it to other members, in the app and on this website,
-          for as long as it&apos;s on your account. You can remove it or delete your account at any time.
+          What you add stays yours. You let TV Box store it and show it to the members you let see it, in the app and on
+          this website, for as long as it&apos;s on your account. You can remove it or delete your account at any time.
         </p>
       </LegalSection>
 
