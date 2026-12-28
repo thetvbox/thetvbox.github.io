@@ -52,14 +52,14 @@ export default function FollowRequests({ onAccepted }: { onAccepted: (member: Me
                 {...staggerRowMotion(i)}
                 className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-base-850/60 p-3"
               >
-                <Link to={profileRoute(r.username)} className="flex min-w-0 flex-1 items-center gap-3">
+                <Link to={profileRoute(r.username)} className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-0">
                   <Avatar username={r.username} size="md" />
                   <div className="min-w-0">
                     <p className="text-sm font-medium break-words text-base-100">{r.preferred_name ?? `@${r.username}`}</p>
-                    <p className="text-xs text-base-500">@{r.username} wants to follow you</p>
+                    <p className="text-xs break-all text-base-500 sm:break-normal">@{r.username} wants to follow you</p>
                   </div>
                 </Link>
-                <div className="flex gap-2">
+                <div className="ml-auto flex gap-2">
                   <button
                     type="button"
                     aria-label={`Decline @${r.username}`}

@@ -106,7 +106,7 @@ export default function Members() {
                 <Link to={profileRoute(p.username)} className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar username={p.username} size="md" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium break-words text-base-100">@{p.username}</p>
+                    <p className="text-sm font-medium break-all text-base-100">@{p.username}</p>
                     <p className="text-xs text-base-500">
                       {[p.preferred_name, followerIds.has(p.id) ? 'Follows you' : null].filter(Boolean).join(' · ')}
                     </p>
