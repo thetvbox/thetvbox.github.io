@@ -11,6 +11,7 @@ vi.mock('./HistorySection', () => ({
   ),
 }))
 vi.mock('../lib/showRatings', () => ({ fetchRecentShowRatings: vi.fn() }))
+vi.mock('../lib/seasonRatings', () => ({ fetchSeasonRatingsForUser: vi.fn() }))
 vi.mock('../lib/watched', () => ({ fetchRecentDatedWatched: vi.fn() }))
 vi.mock('../lib/rewatches', () => ({ fetchRecentRewatches: vi.fn() }))
 vi.mock('../lib/showWatchSummary', () => ({ fetchShowWatchSummary: vi.fn(), fetchUndatedShowWatchSummary: vi.fn() }))
@@ -20,6 +21,7 @@ vi.mock('../lib/lists', () => ({ createList: vi.fn(), fetchListsForUser: vi.fn()
 
 import { useAuth } from '../contexts/AuthContext'
 import { fetchRecentShowRatings } from '../lib/showRatings'
+import { fetchSeasonRatingsForUser } from '../lib/seasonRatings'
 import { fetchRecentDatedWatched } from '../lib/watched'
 import { fetchRecentRewatches } from '../lib/rewatches'
 import { fetchShowWatchSummary, fetchUndatedShowWatchSummary } from '../lib/showWatchSummary'
@@ -91,6 +93,7 @@ function renderActivity(userId = 'u1') {
 
 beforeEach(() => {
   vi.mocked(fetchRecentShowRatings).mockReset().mockResolvedValue([])
+  vi.mocked(fetchSeasonRatingsForUser).mockReset().mockResolvedValue([])
   vi.mocked(fetchRecentDatedWatched).mockReset().mockResolvedValue([])
   vi.mocked(fetchShowWatchSummary).mockReset().mockResolvedValue([])
   vi.mocked(fetchUndatedShowWatchSummary).mockReset().mockResolvedValue([])
@@ -275,5 +278,16 @@ describe('ProfileActivity', () => {
     await waitFor(() => expect(screen.getByText('Watchlist · 1')).toBeInTheDocument())
     fireEvent.click(screen.getByText('Watchlist · 1'))
     expect(screen.queryByText('Remove')).not.toBeInTheDocument()
+  })
+
+  it('counts a show rated season by season among the shows rated', async () => {
+    vi.mocked(fetchRecentShowRatings).mockResolvedValue([rating()])
+    const season = { ...rating({ id: 's1', show_id: 99 }), season_name: null }
+    vi.mocked(fetchSeasonRatingsForUser).mockResolvedValue([
+      { ...season, season_number: 1 },
+      { ...season, id: 's2', season_number: 2 },
+    ])
+    renderActivity()
+    await waitFor(() => expect(screen.getByText('Shows rated').parentElement).toHaveTextContent('2'))
   })
 })

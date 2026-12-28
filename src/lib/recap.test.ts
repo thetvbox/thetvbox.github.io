@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { availableRecapYears, buildYearRecap } from './recap'
 import type { ShowActivity } from './showActivity'
-import type { EpisodeWatched, ShowRating, ShowRewatch } from '../types'
+import type { EpisodeWatched, SeasonRating, ShowRating, ShowRewatch } from '../types'
 
 function rating(overrides: Partial<ShowRating> = {}): ShowRating {
   return {
@@ -113,13 +113,13 @@ describe('buildYearRecap', () => {
     ]
     const rewatches = [rewatch({ rewatched_at: '2024-03-01T12:00:00Z' })]
 
-    const recap = buildYearRecap(2024, activityRows, ratings, watchedRows, rewatches)
+    const recap = buildYearRecap(2024, activityRows, { shows: ratings, seasons: [] }, watchedRows, rewatches)
 
     expect(recap.year).toBe(2024)
     expect(recap.showsFinished).toBe(1)
     expect(recap.episodesWatched).toBe(3)
     expect(recap.hoursWatched).toBe(3)
-    expect(recap.ratingsGiven).toBe(2)
+    expect(recap.showsRated).toBe(2)
     expect(recap.avgRating).toBeCloseTo(3.75)
     expect(recap.topRated).toEqual({ showId: 1, showName: 'Show One', showPosterPath: null, rating: 4.5 })
     expect(recap.mostActiveMonth).toBe('February')
@@ -127,10 +127,7 @@ describe('buildYearRecap', () => {
   })
 
   it('excludes finished shows whose finish date is unknown', () => {
-    const recap = buildYearRecap(
-      2024,
-      [activity({ finished: true, finishedAt: '2024-05-01T12:00:00Z', finishedAtUnknown: true })],
-      [],
+    const recap = buildYearRecap(2024, [activity({ finished: true, finishedAt: '2024-05-01T12:00:00Z', finishedAtUnknown: true })], { shows: [], seasons: [] },
       [],
       [],
     )
@@ -138,27 +135,41 @@ describe('buildYearRecap', () => {
   })
 
   it('returns null avgRating and topRated with no ratings that year', () => {
-    const recap = buildYearRecap(2024, [], [], [], [])
+    const recap = buildYearRecap(2024, [], { shows: [], seasons: [] }, [], [])
     expect(recap.avgRating).toBeNull()
     expect(recap.topRated).toBeNull()
     expect(recap.mostActiveMonth).toBeNull()
   })
 
   it('treats missing runtime_minutes as zero when summing hours', () => {
-    const recap = buildYearRecap(2024, [], [], [watched({ watched_at: '2024-01-01T12:00:00Z', runtime_minutes: null })], [])
+    const recap = buildYearRecap(2024, [], { shows: [], seasons: [] }, [watched({ watched_at: '2024-01-01T12:00:00Z', runtime_minutes: null })], [])
     expect(recap.hoursWatched).toBe(0)
     expect(recap.episodesWatched).toBe(1)
   })
 
   it('excludes watched rows with an unknown date from episode/hour counts', () => {
-    const recap = buildYearRecap(
-      2024,
-      [],
-      [],
+    const recap = buildYearRecap(2024, [], { shows: [], seasons: [] },
       [watched({ watched_at: '2024-01-01T12:00:00Z', watched_at_unknown: true, runtime_minutes: 60 })],
       [],
     )
     expect(recap.episodesWatched).toBe(0)
     expect(recap.hoursWatched).toBe(0)
+  })
+
+  it('counts a show rated by its seasons once, at their average, unless it has stars of its own', () => {
+    const season = (show: number, number: number, stars: number): SeasonRating => ({
+      ...rating({ id: `s${show}-${number}`, show_id: show, rating: stars }),
+      season_number: number,
+      season_name: null,
+    })
+    const recap = buildYearRecap(
+      2024,
+      [],
+      { shows: [rating({ show_id: 1, rating: 3 })], seasons: [season(1, 1, 5), season(2, 1, 4), season(2, 2, 5)] },
+      [],
+      [],
+    )
+    expect(recap.showsRated).toBe(2)
+    expect(recap.topRated).toMatchObject({ showId: 2, rating: 4.5 })
   })
 })

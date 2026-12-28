@@ -1,12 +1,14 @@
+import { ratedShows } from './ratedShows'
 import type { ShowActivity } from './showActivity'
-import type { EpisodeWatched, ShowRating, ShowRewatch } from '../types'
+import type { EpisodeWatched, SeasonRating, ShowRating, ShowRewatch } from '../types'
 
 interface YearRecap {
   year: number
   showsFinished: number
   episodesWatched: number
   hoursWatched: number
-  ratingsGiven: number
+  /** Shows rated in the year, itself or by its seasons, each counted once. */
+  showsRated: number
   avgRating: number | null
   topRated: { showId: number; showName: string; showPosterPath: string | null; rating: number } | null
   mostActiveMonth: string | null
@@ -19,7 +21,7 @@ function inYear(iso: string, year: number): boolean {
 
 /** Returns every calendar year with any dated activity, newest first. */
 export function availableRecapYears(
-  ratings: ShowRating[],
+  ratings: (ShowRating | SeasonRating)[],
   watched: EpisodeWatched[],
   rewatches: ShowRewatch[],
 ): number[] {
@@ -34,22 +36,23 @@ export function availableRecapYears(
 export function buildYearRecap(
   year: number,
   activity: ShowActivity[],
-  ratings: ShowRating[],
+  ratings: { shows: ShowRating[]; seasons: SeasonRating[] },
   watched: EpisodeWatched[],
   rewatches: ShowRewatch[],
 ): YearRecap {
   const finishedThisYear = activity.filter(
     (s) => s.finishedAt && !s.finishedAtUnknown && inYear(s.finishedAt, year),
   )
-  const ratingsThisYear = ratings.filter((r) => inYear(r.rated_at, year))
+  const ratedThisYear = ratedShows(
+    ratings.shows.filter((r) => inYear(r.rated_at, year)),
+    ratings.seasons.filter((r) => inYear(r.rated_at, year)),
+  )
   const watchedThisYear = watched.filter((w) => !w.watched_at_unknown && inYear(w.watched_at, year))
   const rewatchesThisYear = rewatches.filter((r) => inYear(r.rewatched_at, year))
 
   const avgRating =
-    ratingsThisYear.length === 0
-      ? null
-      : ratingsThisYear.reduce((sum, r) => sum + r.rating, 0) / ratingsThisYear.length
-  const topRated = ratingsThisYear.slice().sort((a, b) => b.rating - a.rating)[0] ?? null
+    ratedThisYear.length === 0 ? null : ratedThisYear.reduce((sum, r) => sum + r.rating, 0) / ratedThisYear.length
+  const topRated = ratedThisYear.slice().sort((a, b) => b.rating - a.rating)[0] ?? null
 
   const monthCounts = new Map<string, number>()
   for (const w of watchedThisYear) {
@@ -70,7 +73,7 @@ export function buildYearRecap(
     showsFinished: finishedThisYear.length,
     episodesWatched: watchedThisYear.length,
     hoursWatched: Math.round(watchedThisYear.reduce((sum, w) => sum + (w.runtime_minutes ?? 0), 0) / 60),
-    ratingsGiven: ratingsThisYear.length,
+    showsRated: ratedThisYear.length,
     avgRating,
     topRated: topRated
       ? {

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { fetchRecentShowRatings } from '../lib/showRatings'
+import { fetchSeasonRatingsForUser } from '../lib/seasonRatings'
 import { fetchRecentWatched } from '../lib/watched'
 import { fetchRecentRewatches } from '../lib/rewatches'
 import { summarizeShowActivity } from '../lib/showActivity'
@@ -18,11 +19,12 @@ import PosterThumb from '../components/PosterThumb'
 import StarGlyph from '../components/StarGlyph'
 import StatCard from '../components/StatCard'
 import { errorMessage } from '../lib/format'
-import type { EpisodeWatched, ShowRating, ShowRewatch } from '../types'
+import type { EpisodeWatched, SeasonRating, ShowRating, ShowRewatch } from '../types'
 
 export default function Recap() {
   const { user } = useAuth()
   const [ratings, setRatings] = useState<ShowRating[]>([])
+  const [seasonRatings, setSeasonRatings] = useState<SeasonRating[]>([])
   const [watched, setWatched] = useState<EpisodeWatched[]>([])
   const [rewatches, setRewatches] = useState<ShowRewatch[]>([])
   const [loading, setLoading] = useState(true)
@@ -40,12 +42,14 @@ export default function Recap() {
       fetchRecentShowRatings(user.id, LARGE_ACTIVITY_FETCH_LIMIT),
       fetchRecentWatched(user.id, LARGE_ACTIVITY_FETCH_LIMIT),
       fetchRecentRewatches(user.id, LARGE_ACTIVITY_FETCH_LIMIT),
+      fetchSeasonRatingsForUser(user.id, LARGE_ACTIVITY_FETCH_LIMIT),
     ])
-      .then(([r, w, rw]) => {
+      .then(([r, w, rw, sr]) => {
         if (cancelled) return
         setRatings(r)
         setWatched(w)
         setRewatches(rw)
+        setSeasonRatings(sr)
       })
       .catch((err) => {
         if (!cancelled) setError(errorMessage(err, 'Failed to load your recap.'))
@@ -58,7 +62,10 @@ export default function Recap() {
     }
   }, [user])
 
-  const years = useMemo(() => availableRecapYears(ratings, watched, rewatches), [ratings, watched, rewatches])
+  const years = useMemo(
+    () => availableRecapYears([...ratings, ...seasonRatings], watched, rewatches),
+    [ratings, seasonRatings, watched, rewatches],
+  )
 
   const selectedYear = year !== null && years.includes(year) ? year : (years[0] ?? null)
 
@@ -66,8 +73,8 @@ export default function Recap() {
 
   const recap = useMemo(() => {
     if (selectedYear === null) return null
-    return buildYearRecap(selectedYear, activity, ratings, watched, rewatches)
-  }, [selectedYear, activity, ratings, watched, rewatches])
+    return buildYearRecap(selectedYear, activity, { shows: ratings, seasons: seasonRatings }, watched, rewatches)
+  }, [selectedYear, activity, ratings, seasonRatings, watched, rewatches])
 
   const goBack = useGoBack(ROUTES.profile)
 
@@ -125,7 +132,7 @@ export default function Recap() {
             <StatCard label="Shows finished" value={recap.showsFinished} />
             <StatCard label="Episodes watched" value={recap.episodesWatched} />
             <StatCard label="Hours watched" value={recap.hoursWatched} />
-            <StatCard label="Ratings given" value={recap.ratingsGiven} />
+            <StatCard label="Shows rated" value={recap.showsRated} />
             <StatCard label="Avg rating" value={recap.avgRating !== null ? recap.avgRating.toFixed(1) : '—'} />
             <StatCard label="Rewatches" value={recap.rewatches} />
           </div>

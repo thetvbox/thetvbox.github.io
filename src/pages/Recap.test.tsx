@@ -6,11 +6,13 @@ import * as framerMotionMock from '../test/framerMotionMock'
 vi.mock('framer-motion', () => framerMotionMock)
 vi.mock('../contexts/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('../lib/showRatings', () => ({ fetchRecentShowRatings: vi.fn() }))
+vi.mock('../lib/seasonRatings', () => ({ fetchSeasonRatingsForUser: vi.fn() }))
 vi.mock('../lib/watched', () => ({ fetchRecentWatched: vi.fn() }))
 vi.mock('../lib/rewatches', () => ({ fetchRecentRewatches: vi.fn() }))
 
 import { useAuth } from '../contexts/AuthContext'
 import { fetchRecentShowRatings } from '../lib/showRatings'
+import { fetchSeasonRatingsForUser } from '../lib/seasonRatings'
 import { fetchRecentWatched } from '../lib/watched'
 import { fetchRecentRewatches } from '../lib/rewatches'
 import Recap from './Recap'
@@ -63,6 +65,7 @@ function renderRecap() {
 
 beforeEach(() => {
   vi.mocked(fetchRecentShowRatings).mockReset().mockResolvedValue([])
+  vi.mocked(fetchSeasonRatingsForUser).mockReset().mockResolvedValue([])
   vi.mocked(fetchRecentWatched).mockReset().mockResolvedValue([])
   vi.mocked(fetchRecentRewatches).mockReset().mockResolvedValue([])
   vi.mocked(useAuth).mockReturnValue({
@@ -95,7 +98,7 @@ describe('Recap', () => {
     vi.mocked(fetchRecentWatched).mockResolvedValue([watchedRow(), watchedRow({ id: 'w2', episode_number: 2 })])
     renderRecap()
     await waitFor(() => expect(screen.getByText('Shows finished')).toBeInTheDocument())
-    expect(screen.getByText('Ratings given')).toBeInTheDocument()
+    expect(screen.getByText('Shows rated')).toBeInTheDocument()
     expect(screen.getByText('Top rated')).toBeInTheDocument()
     expect(screen.getByText('Show One')).toBeInTheDocument()
   })

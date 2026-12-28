@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchRecentShowRatings } from '../lib/showRatings'
+import { fetchSeasonRatingsForUser } from '../lib/seasonRatings'
+import { ratedShows } from '../lib/ratedShows'
 import { fetchRecentDatedWatched } from '../lib/watched'
 import { fetchRecentRewatches } from '../lib/rewatches'
 import { fetchShowWatchSummary, fetchUndatedShowWatchSummary } from '../lib/showWatchSummary'
@@ -33,6 +35,7 @@ import ErrorText from '../components/ErrorText'
 import { RowListSkeleton } from './Skeletons'
 import type {
   EpisodeWatched,
+  SeasonRating,
   ShowDropped,
   ShowListWithCount,
   ShowRating,
@@ -69,6 +72,7 @@ export default function ProfileActivity({ userId, username }: ProfileActivityPro
     )
   }
   const [ratings, setRatings] = useState<ShowRating[]>([])
+  const [seasonRatings, setSeasonRatings] = useState<SeasonRating[]>([])
   const [datedWatched, setDatedWatched] = useState<EpisodeWatched[]>([])
   const [showSummaries, setShowSummaries] = useState<ShowWatchSummary[]>([])
   const [undatedSummaries, setUndatedSummaries] = useState<UndatedShowWatchSummary[]>([])
@@ -99,6 +103,7 @@ export default function ProfileActivity({ userId, username }: ProfileActivityPro
       fetchWatchlist(userId),
       fetchDroppedForUser(userId),
       fetchListsForUser(userId),
+      fetchSeasonRatingsForUser(userId),
     ])
       .then(
         ([
@@ -109,6 +114,7 @@ export default function ProfileActivity({ userId, username }: ProfileActivityPro
           watchlistRows,
           droppedRows,
           listRows,
+          seasonRatingRows,
         ]) => {
           if (!cancelled) {
             setRatings(ratingRows)
@@ -118,6 +124,7 @@ export default function ProfileActivity({ userId, username }: ProfileActivityPro
             setWatchlist(watchlistRows)
             setDropped(droppedRows)
             setLists(listRows)
+            setSeasonRatings(seasonRatingRows)
           }
         },
       )
@@ -218,13 +225,15 @@ export default function ProfileActivity({ userId, username }: ProfileActivityPro
 
   const activity = useMemo(() => summarizeFromWatchSummary(ratings, showSummaries), [ratings, showSummaries])
 
+  const rated = useMemo(() => ratedShows(ratings, seasonRatings), [ratings, seasonRatings])
+
   const stats = useMemo(() => {
-    const totalShows = ratings.length
+    const totalShows = rated.length
     const finished = activity.filter((s) => s.finished).length
     const episodesWatched = showSummaries.reduce((sum, s) => sum + s.watched_count, 0)
     const hoursWatched = Math.round(showSummaries.reduce((sum, s) => sum + s.runtime_minutes_sum, 0) / 60)
     return { totalShows, finished, episodesWatched, hoursWatched }
-  }, [ratings, showSummaries, activity])
+  }, [rated, showSummaries, activity])
 
   const diaryEntries = useMemo(
     () => buildDiaryEntries(ratings, datedWatched, rewatches),
@@ -252,7 +261,7 @@ export default function ProfileActivity({ userId, username }: ProfileActivityPro
           <StatCard label="Hours watched" value={stats.hoursWatched} />
         </div>
 
-        <RatingDistribution ratings={ratings} className="mt-4" />
+        <RatingDistribution ratings={rated} className="mt-4" />
       </div>
 
       <div className="-mx-4 mb-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">

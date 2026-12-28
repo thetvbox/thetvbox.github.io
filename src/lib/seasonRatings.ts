@@ -1,7 +1,25 @@
 import { supabase } from './supabase'
 import { fetchPaginated } from './pagination'
-import { GROUP_ACTIVITY_FETCH_LIMIT, TABLE_SEASON_RATINGS } from './constants'
+import { ACTIVITY_FETCH_LIMIT, GROUP_ACTIVITY_FETCH_LIMIT, TABLE_SEASON_RATINGS } from './constants'
 import type { SeasonRating, SeasonRatingWithUser } from '../types'
+
+/** Every season someone has rated, newest first. */
+export async function fetchSeasonRatingsForUser(
+  userId: string,
+  limit = ACTIVITY_FETCH_LIMIT,
+): Promise<SeasonRating[]> {
+  return fetchPaginated<SeasonRating>(
+    (from, to) =>
+      supabase
+        .from(TABLE_SEASON_RATINGS)
+        .select('*', { count: 'exact' })
+        .eq('user_id', userId)
+        .order('rated_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    limit,
+  )
+}
 
 /** Fetches every season rating for a show, joined with usernames. */
 export async function fetchAllSeasonRatingsForShow(showId: number): Promise<SeasonRatingWithUser[]> {
