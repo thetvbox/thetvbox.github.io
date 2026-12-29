@@ -56,7 +56,7 @@ export default function MovingFromTVTime() {
       <LegalSection title="What you'll find in TV Box">
         <ul className="list-disc space-y-1.5 pl-5">
           <li>What to watch next, for every show you&apos;re in the middle of.</li>
-          <li>What&apos;s airing soon, and a notification on the day.</li>
+          <li>What&apos;s airing soon, and the day it comes out.</li>
           <li>What your friends are watching. Only people you approve can see what you watch.</li>
           <li>Your hours, your history, and a Year in Review.</li>
         </ul>

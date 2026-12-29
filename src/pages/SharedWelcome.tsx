@@ -60,7 +60,7 @@ function SharedShow({ page, ...visit }: { page: Extract<SharedPage, { kind: 'sho
       <h2 className="font-display text-xl font-semibold text-base-100">{show?.name ?? 'A show on TV Box'}</h2>
       {show?.overview && <p className="text-sm text-base-300">{show.overview}</p>}
       <p className="text-sm text-base-400">
-        Keep your place in it, hear when a new episode is out, and see what your friends thought. TV Box is free.
+        Keep your place in it, see when the next episode airs, and find out what your friends thought. TV Box is free.
       </p>
       <WaysIn page={page} isMember={visit.isMember} />
     </WelcomeCard>
@@ -83,7 +83,7 @@ function SharedPerson({ page, ...visit }: { page: Exclude<SharedPage, { kind: 's
       <WaysIn page={page} isMember={visit.isMember} onGet={() => void copyToClipboard(sharedProfileLink(username))} />
       {!visit.isMember && (
         <p className="text-xs text-base-500">
-          Getting the app also copies @{username}&apos;s link, so you can paste it when you join and TV Box takes you to them.
+          Once you&apos;ve joined, open @{username}&apos;s link again and TV Box takes you to them. Getting the app copies it for you.
         </p>
       )}
     </WelcomeCard>
