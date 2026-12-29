@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../contexts/AuthContext', () => ({ useAuth: vi.fn() }))
 
 import { useAuth } from '../contexts/AuthContext'
+import { noteArrival } from '../lib/arrival'
 import ProtectedRoute from './ProtectedRoute'
 import type { AppUser } from '../types'
 
@@ -55,5 +56,24 @@ describe('ProtectedRoute', () => {
     })
     renderRoute()
     expect(screen.getByText('Secret content')).toBeInTheDocument()
+  })
+
+  it('offers the app first when a link opens on a member\'s iPhone, until they choose the website', () => {
+    vi.mocked(useAuth).mockReturnValue({ user: me, signIn: vi.fn(), signOut: vi.fn() })
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)')
+    noteArrival({ pathname: '/show/7/', hash: '#/show/7' })
+    renderRoute('/show/7')
+    expect(screen.queryByText('Secret show')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open in TV Box' })).toHaveAttribute('href', 'tvbox://show?id=7&name=')
+    fireEvent.click(screen.getByRole('button', { name: 'Continue on the website' }))
+    expect(screen.getByText('Secret show')).toBeInTheDocument()
+    vi.restoreAllMocks()
+  })
+
+  it('goes straight to the page on a computer, or from anywhere else on the website', () => {
+    vi.mocked(useAuth).mockReturnValue({ user: me, signIn: vi.fn(), signOut: vi.fn() })
+    noteArrival({ pathname: '/', hash: '#/show/7' })
+    renderRoute('/show/7')
+    expect(screen.getByText('Secret show')).toBeInTheDocument()
   })
 })

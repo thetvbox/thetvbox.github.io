@@ -21,6 +21,11 @@ export function sharedListLink(username: string, listId: string): string {
   return `${SITE}/list/#/u/${username}/lists/${listId}`
 }
 
+/** The same page inside the app, for a button on this website, where iOS keeps ordinary links in the browser. A list opens its owner. */
+export function appLink(page: SharedPage): string {
+  return page.kind === 'show' ? `tvbox://show?id=${page.showId}&name=` : `tvbox://profile?username=${encodeURIComponent(page.username)}`
+}
+
 /** What a route in the app is about, when it's one people share; null for every other page. */
 export function sharedPage(pathname: string): SharedPage | null {
   const show = /^\/show\/(\d+)$/.exec(pathname)

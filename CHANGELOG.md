@@ -6,8 +6,17 @@ All notable changes to TV Box are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- Links to shows, people, and lists have a picture, a title, and a
+  description when shared, from pages written by `scripts/write-pages.js`.
+- A shared link leads to the app: to the App Store without an account, and
+  on an iPhone or iPad to the app before the website, even when signed in.
+- A page for people leaving TV Time, Apple's app banner, and a sitemap.
+
 ### Changed
 
+- After signing in you land on the page you came for.
 - Only people you approve see what you watch. Following someone asks them
   first, People finds members by name instead of listing everyone, and
   requests are answered there.

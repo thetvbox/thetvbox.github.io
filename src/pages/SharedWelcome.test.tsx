@@ -20,12 +20,15 @@ function CameFrom() {
   return <p>Login from {(useLocation().state as { from: string }).from}</p>
 }
 
-function renderAt(path: string, page: SharedPage) {
+const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'
+const onStay = vi.fn()
+
+function renderAt(path: string, page: SharedPage, isMember = false) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/login" element={<CameFrom />} />
-        <Route path="*" element={<SharedWelcome page={page} />} />
+        <Route path="*" element={<SharedWelcome page={page} isMember={isMember} onStay={onStay} />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -34,7 +37,11 @@ function renderAt(path: string, page: SharedPage) {
 const appStore = () => screen.getByRole('link', { name: 'Get TV Box on the App Store' })
 
 describe('SharedWelcome', () => {
-  beforeEach(() => vi.mocked(copyToClipboard).mockClear())
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.mocked(copyToClipboard).mockClear()
+    onStay.mockClear()
+  })
 
   it('shows a shared show with its picture and what it is about', async () => {
     vi.mocked(getShowDetail).mockResolvedValue({
@@ -71,5 +78,23 @@ describe('SharedWelcome', () => {
     expect(screen.getByRole('heading', { name: '@ada shared a list with you' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Already have an account? Sign in' }))
     expect(screen.getByText('Login from /u/ada/lists/l1')).toBeInTheDocument()
+    expect(onStay).toHaveBeenCalled()
+  })
+
+  it('on an iPhone, leads to the App Store and offers the way in for someone who has the app', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(PHONE)
+    renderAt('/u/ada', { kind: 'profile', username: 'ada' })
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Get TV Box on the App Store', 'I Have TV Box', 'Already have an account? Sign in',
+    ])
+    expect(screen.getByRole('link', { name: 'I Have TV Box' })).toHaveAttribute('href', 'tvbox://profile?username=ada')
+  })
+
+  it('on a member\'s iPhone, opens the app first and keeps the website a tap away', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(PHONE)
+    renderAt('/u/ada', { kind: 'profile', username: 'ada' }, true)
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Open in TV Box', 'Get TV Box on the App Store'])
+    fireEvent.click(screen.getByRole('button', { name: 'Continue on the website' }))
+    expect(onStay).toHaveBeenCalled()
   })
 })
